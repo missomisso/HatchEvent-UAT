@@ -22,6 +22,9 @@ LATEST = os.path.join(DATA, "latest-results.csv")
 HISTORY = os.path.join(DATA, "results-history.csv")
 COLS = ["TC ID", "Suite", "Scenario", "Result", "Run Date", "Run Number", "Depth", "Linked Bugs", "Error"]
 SGT = timezone(timedelta(hours=8))
+# Tests that were removed from the suite. Their old rows are dropped from latest-results.csv so the
+# tracker stops showing them (history keeps them). NEW-01..NEW-11: retired 9 Dec 2026, not bugs (Laurent).
+RETIRED_PREFIXES = ("NEW-",)
 
 
 def first_line(text, limit=200):
@@ -58,6 +61,7 @@ def main():
     # latest: replace the tests this run covered, keep the rest
     latest = {r["TC ID"]: r for r in read(LATEST)}
     latest.update({r["TC ID"]: r for r in new})
+    latest = {k: v for k, v in latest.items() if not k.startswith(RETIRED_PREFIXES)}
     write(LATEST, sorted(latest.values(), key=lambda r: r["TC ID"]))
 
     # history: drop any earlier copy of this run (re-runs), then append

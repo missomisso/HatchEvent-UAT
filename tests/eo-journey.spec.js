@@ -1,7 +1,7 @@
 // tests/eo-journey.spec.js — Level 1 · Event Organiser journey (EO-TC-01 … 31)
 // Rebuilt 26 Nov 2026 against the post-25-Nov staging UI. IDs match the UAT Tracker.
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, expectToast, eventSection, expandBlock, wizard, rsvp, tickTerms, bodyText, EO_PAGES, EO_STATE, NO_STATE } = require('../helpers/portal');
+const { open, heading, expectToast, eventSection, expandBlock, wizard, rsvp, tickTerms, bodyText, EO_PAGES, EO_STATE, NO_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
 const { loginAsEO } = require('../helpers/auth');
 
 const DRAFT = 'UAT-AUTO Wizard Draft';   // the one reusable draft owned by the suite
@@ -67,9 +67,9 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
   });
 
   test('EO-TC-08 · Create event: Dashboard entry point and full Wizard up to the RFQ gate', meta('Partial', null, 'Stops at "Request for quotation now" — never sends an RFQ'), async ({ page }) => {
-    await test.step('Dashboard "Create new event" opens event creation', async () => {
+    await test.step('Dashboard "Create event" opens event creation', async () => {
       await open(page, '/eo');
-      await page.getByRole('button', { name: 'Create new event' }).click();
+      await page.getByRole('button', { name: CREATE_EVENT }).first().click();
       await expect(page).toHaveURL(/\/events\/create/);
     });
     await test.step('Wizard: type → when → where → services → vendors → final screen', async () => {
@@ -173,6 +173,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-16 · Accept quotation — Acknowledge is offered on a submitted quotation', meta('Partial', null, 'Acknowledge is never clicked (write-guard blocks it)'), async ({ page }) => {
     await open(page, '/eo/enquiries');
+    await skipIfNoSubmittedQuotation(page);
     await expect(page.getByRole('button', { name: 'Acknowledge' }).first()).toBeVisible();
   });
 
@@ -259,7 +260,9 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     }
     await open(page, '/eo');
     const d = await bodyText(page);
-    const dash = +(d.match(/Total RSVP sent (\d+)/) || [0, -1])[1];
+    // Dashboard RSVP card shows a number, or "No RSVPs sent yet" when there are none (Dec 2026 layout)
+    const m = d.match(/Total RSVP sent (\d+)/);
+    const dash = m ? +m[1] : (/No RSVPs sent yet/i.test(d) ? 0 : -1);
     test.info().annotations.push({ type: 'note', description: `Dashboard sent=${dash}; RSVP page per-event sent=${sent.join(',')}` });
     expect(dash).toBeGreaterThanOrEqual(0);
   });
@@ -315,7 +318,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await expect(heading(page, /^Hi /)).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, 'no sideways scrolling').toBeLessThanOrEqual(2);
-    await expect(page.getByRole('button', { name: 'Create new event' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: CREATE_EVENT }).first()).toBeInViewport();
   });
 
   test('EO-TC-31 · Every RFQ status on enquiries is a defined status (BUG-37)', meta('Full', 'BUG-37'), async ({ page }) => {

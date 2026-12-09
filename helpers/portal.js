@@ -13,7 +13,7 @@ const EO_PAGES = [
   { label: 'Event guest list', path: '/eo/guest-list',   heading: 'Guest List'          },
   { label: 'Address book',     path: '/eo/address-book', heading: 'Address Book'        },
   { label: 'RSVPs',            path: '/eo/rsvp',         heading: 'RSVPs'               },
-  { label: 'Billing',          path: '/eo/billing',      heading: 'Invoices'            },
+  { label: 'Billing',          path: '/eo/billing',      heading: /^(Billing|Invoices)$/ }, // renamed Invoices → Billing (Dec 2026)
   { label: 'Profile',          path: '/eo/profile',      heading: 'Profile'             },
   { label: 'Settings',         path: '/eo/settings',     heading: 'Settings'            },
 ];
@@ -182,7 +182,21 @@ async function qualityScan(page) {
   });
 }
 
+
+// Button text on the EO dashboard / enquiries ("Create new event" until Dec 2026, then "Create event")
+const CREATE_EVENT = /^\+?\s*Create (new )?event$/i;
+
+/** Some checks need a quotation in "Submitted" state. Staging test data expires, so when there is none,
+ *  skip with a clear reason instead of failing (a missing quotation is a test-data gap, not a product bug). */
+async function skipIfNoSubmittedQuotation(page) {
+  const { test } = require('@playwright/test');
+  await page.getByRole('heading', { name: 'Event Enquiries' }).first().waitFor({ timeout: 15_000 }).catch(() => {});
+  const submitted = await page.locator('table td').filter({ hasText: /^\s*Submitted\s*$/, visible: true }).count();
+  test.skip(submitted === 0, 'Test data: no quotation in "Submitted" state on eo1 (all expired). Needs a fresh RFQ answered by the test vendor.');
+}
+
 module.exports = {
+  CREATE_EVENT, skipIfNoSubmittedQuotation,
   EO_STATE, VENDOR_STATE, NO_STATE, EO_PAGES, VENDOR_PAGES, FLOW_PAGES,
   open, heading, toast, expectToast, eventSection, expandBlock, wizard, rsvp, tickTerms, bodyText, qualityScan,
 };

@@ -1,6 +1,6 @@
 // tests/rfq-process.spec.js — Level 3 · RFQ process (RFQ-TC-01 … 18)
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, bodyText, wizard, expectToast, EO_STATE, VENDOR_STATE } = require('../helpers/portal');
+const { open, heading, bodyText, wizard, expectToast, EO_STATE, VENDOR_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
 
 test.describe('RFQ · EO side', () => {
   test.use({ storageState: EO_STATE });
@@ -34,6 +34,7 @@ test.describe('RFQ · EO side', () => {
 
   test('RFQ-TC-08 · Accepting a quotation: Acknowledge is offered', meta('Partial', null, 'Never clicked'), async ({ page }) => {
     await open(page, '/eo/enquiries');
+    await skipIfNoSubmittedQuotation(page);
     await expect(page.getByRole('button', { name: 'Acknowledge' }).first()).toBeEnabled();
   });
 

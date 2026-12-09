@@ -10,7 +10,6 @@
     "test:svc":         "playwright test tests/event-service.spec.js",
     "test:access":      "playwright test tests/00-access-control.spec.js tests/zz-logout.spec.js",
     "test:validation":  "playwright test tests/01-validation.spec.js",
-    "test:bugs":        "playwright test tests/02-bugs-and-findings.spec.js",
     "test:health":      "playwright test tests/03-page-health.spec.js",
     "test:writes":      "playwright test tests/04-write-flows.spec.js",
     "test:report":      "playwright show-report results/html-report",

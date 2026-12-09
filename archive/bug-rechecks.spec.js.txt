@@ -1,3 +1,6 @@
+// RETIRED 9 Dec 2026: Level 10 "Bug Re-checks" (REG-BUG-xx) removed from the UAT at Laurent's request.
+// Kept for reference only. Not run.
+
 // tests/02-bugs-and-findings.spec.js
 //   REG-BUG-xx  → regression checks for bugs in the Bug Log not already covered by a journey TC
 //   NEW-xx      → retired 9 Dec 2026 (not bugs, per Laurent); kept in archive/new-findings.spec.js.txt

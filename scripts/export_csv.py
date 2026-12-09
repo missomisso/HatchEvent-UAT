@@ -24,7 +24,7 @@ COLS = ["TC ID", "Suite", "Scenario", "Result", "Run Date", "Run Number", "Depth
 SGT = timezone(timedelta(hours=8))
 # Tests that were removed from the suite. Their old rows are dropped from latest-results.csv so the
 # tracker stops showing them (history keeps them). NEW-01..NEW-11: retired 9 Dec 2026, not bugs (Laurent).
-RETIRED_PREFIXES = ("NEW-",)
+RETIRED_PREFIXES = ("NEW-", "REG-")
 
 
 def first_line(text, limit=200):

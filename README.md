@@ -15,7 +15,6 @@ Runs every weekday at 03:00 SGT on GitHub Actions. Each run produces a results w
 | `tests/event-service.spec.js` | SVC-TC-01…16 | Services & RSVP |
 | `tests/00-access-control.spec.js` + `zz-logout.spec.js` | AC-TC-01…20 | Logged-out redirects, role separation, 404, logout |
 | `tests/01-validation.spec.js` | NEG-TC-01…20 | Error messages and blocked submissions |
-| `tests/02-bugs-and-findings.spec.js` | REG-BUG-xx, NEW-xx | Bug Log regressions + new findings |
 | `tests/03-page-health.spec.js` | HLT-TC-xx | Every page: load time, heading, API 5xx, JS errors, broken images, placeholder text |
 | `tests/04-write-flows.spec.js` | WR-TC-xx | Data-changing flows on **UAT-AUTO** data only |
 

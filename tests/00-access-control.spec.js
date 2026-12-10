@@ -1,4 +1,5 @@
 // tests/00-access-control.spec.js — who can reach what (AC-TC-xx)
+const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
 const { open, NO_STATE, EO_STATE, VENDOR_STATE, heading } = require('../helpers/portal');
 const { loginAsEO, loginAsVendor } = require('../helpers/auth');
@@ -10,7 +11,7 @@ test.describe('AC · Logged-out visitor', () => {
     test(`AC-TC-${id} · Logged-out visitor is sent to login from ${path}`, meta('Full'), async ({ page }) => {
       await open(page, path);
       await expect(page).toHaveURL(/\/auth\/login/);
-      await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+      await expect(page.getByRole('textbox', { name: ui('Email') })).toBeVisible();
     });
   }
 

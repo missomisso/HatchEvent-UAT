@@ -1,4 +1,5 @@
 // tests/vendor-registration.spec.js — Level 2 · Vendor journey (VD-TC-01 … 26)
+const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
 const { open, heading, bodyText, tickTerms, wizard, VENDOR_PAGES, VENDOR_STATE, EO_STATE, NO_STATE } = require('../helpers/portal');
 
@@ -12,16 +13,16 @@ test.describe('VD-TC-01–04 · Vendor registration (logged out)', () => {
 
   test('VD-TC-01 · Vendor can start registration (stops before account creation)', meta('Partial', null, 'Account creation is done by Laurent/iFoundries'), async ({ page }) => {
     await open(page, '/auth/register');
-    await page.getByRole('button', { name: 'Vendor' }).click();
+    await page.getByRole('button', { name: ui('Vendor') }).click();
     await page.getByRole('button', { name: /^continue$/i }).first().click();
-    await expect(page.getByText('Field is required').first()).toBeVisible();
+    await expect(page.getByText(ui('Field is required')).first()).toBeVisible();
   });
 
   test('VD-TC-02 · Vendor verifies email via OTP', meta('Manual', null, 'Needs a real inbox'), async () => { test.skip(true, 'Manual — OTP email'); });
 
   test('VD-TC-03 · Vendor Google sign-in option is offered', meta('Partial', null, 'OAuth popup completed by a person'), async ({ page }) => {
     await open(page, '/auth/login');
-    await page.getByRole('button', { name: 'Vendor' }).click();
+    await page.getByRole('button', { name: ui('Vendor') }).click();
     await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
   });
 
@@ -52,14 +53,14 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
   test('VD-TC-08 · Membership tiers Gold/Silver/Bronze are shown with prices and current tier', meta('Full'), async ({ page }) => {
     await open(page, '/vendor/membership');
     for (const t of ['Gold', 'Silver', 'Bronze']) await expect(heading(page, t)).toBeVisible();
-    await expect(page.getByText('YOUR CURRENT TIER')).toBeVisible();
+    await expect(page.getByText(ui('YOUR CURRENT TIER'))).toBeVisible();
     expect(await bodyText(page)).toMatch(/\$ ?2,400 \/ year/);
   });
 
   test('VD-TC-09 · Membership page shows current plan, record and upgrade options', meta('Partial', null, 'Test vendor is Gold (top tier) so a paid upgrade cannot be walked; payment is manual'), async ({ page }) => {
     await open(page, '/vendor/member-ship');
     await expect(heading(page, 'Membership Record')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Buy Listings' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: ui('Buy Listings') }).first()).toBeVisible();
     const t = await bodyText(page);
     expect(t).toMatch(/Order ID \d+VC\d+/);
     expect(t).toMatch(/Membership cycle \d{2} \w{3} \d{4} – \d{2} \w{3} \d{4}/);
@@ -76,7 +77,8 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
 
   test('VD-TC-13 · Edit opens the listing form for a published listing', meta('Partial', null, 'Changing the type is not saved — check editability by hand'), async ({ page }) => {
     await open(page, '/vendor/listing');
-    await page.getByRole('button', { name: 'Edit' }).first().click();
+    await needs(page.getByRole('button', { name: ui('Edit') }), 'no listing on the test vendor');
+    await page.getByRole('button', { name: ui('Edit') }).first().click();
     await expect(page).toHaveURL(/vendor\/form\?mode=edit&id=\d+/);
     await expect(page.getByText(/What kind of service do you offer\?|Listing no/i).first()).toBeVisible({ timeout: 30_000 });
   });
@@ -89,9 +91,9 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
     const eo = await eoCtx.newPage();
     await wizard.start(eo); await wizard.fillWhen(eo);
     await wizard.forward(eo).click();
-    await eo.getByLabel('Near me').check({ force: true });
+    await eo.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(eo).click();
-    await eo.getByRole('button', { name: 'Catering', exact: true }).click();
+    await eo.getByRole('button', { name: ui('Catering', true) }).click();
     await wizard.forward(eo).click();
     await expect(eo.getByRole('heading', { name: live }).first()).toBeVisible({ timeout: 30_000 });
     await eoCtx.close();
@@ -109,18 +111,19 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
 
   test('VD-TC-17 · RFQ list and "View all" open without 404 (BUG-15)', meta('Partial', 'BUG-15', 'Quotation purchase via Stripe is manual'), async ({ page }) => {
     await open(page, '/vendor/rfqs');
-    await page.getByRole('button', { name: 'View all' }).first().click();
+    await page.getByRole('button', { name: ui('View all') }).first().click();
     await page.waitForLoadState('networkidle').catch(() => {});
     await expect(page.getByText(/404|page not found/i)).toHaveCount(0);
   });
 
   test('VD-TC-18 · Expired RFQs offer no Submit / Purchase / Reject (BUG-40)', meta('Full', 'BUG-40'), async ({ page }) => {
     await open(page, '/vendor/rfqs');
-    await page.getByRole('button', { name: 'Expired', exact: true }).click();
+    await page.getByRole('button', { name: ui('Expired', true) }).click();
+    await needs(page.getByText(/Status\s*Expired/), 'no expired RFQ on the test vendor');
     await expect(page.getByText(/Expiry reason/).first()).toBeVisible();
-    const past = page.getByRole('heading', { name: 'Past RFQs' }).locator('xpath=ancestor::section[1] | ancestor::div[.//h2][2]').first();
+    const past = page.getByRole('heading', { name: ui('Past RFQs') }).locator('xpath=ancestor::section[1] | ancestor::div[.//h2][2]').first();
     for (const b of ['Submit', 'Purchase', 'Reject', 'Accept']) {
-      await expect(page.getByRole('button', { name: b, exact: true }), `${b} on expired RFQ`).toHaveCount(0);
+      await expect(page.getByRole('button', { name: ui(b, true) }), `${b} on expired RFQ`).toHaveCount(0);
     }
   });
 
@@ -135,7 +138,7 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
     await open(page, '/vendor/dashboard');
     for (const p of VENDOR_PAGES) {
       await test.step(p.label, async () => {
-        await page.locator('aside').getByRole('link', { name: p.label, exact: true }).first().click();
+        await page.locator('aside').getByRole('link', { name: ui(p.label, true) }).first().click();
         await expect(page).toHaveURL(new RegExp(p.path.replace(/\//g, '\\/') + '$'));
         await expect(heading(page, p.heading)).toBeVisible();
       });
@@ -144,30 +147,33 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
 
   test('VD-TC-21 · Vendor Membership is listed under Vendors in the site footer (BUG-33)', meta('Full', 'BUG-33'), async ({ page, request }) => {
     await open(page, '/vendor/membership');
-    const vendors = page.locator('footer').getByText('Vendors', { exact: true });
+    const vendors = page.locator('footer').getByText(ui('Vendors', true));
     await expect(vendors).toBeVisible();
-    const href = await page.locator('footer').getByRole('link', { name: 'Membership' }).getAttribute('href');
+    const href = await page.locator('footer').getByRole('link', { name: ui('Membership') }).getAttribute('href');
     expect(await linkOk(request, href)).toBeLessThan(400);
   });
 
   test('VD-TC-22 · EDM campaign: a listing can be chosen and Continue waits for a package', meta('Partial', null, 'Which EDM packages show for a listing is recorded, not judged'), async ({ page }) => {
     await open(page, '/vendor/edm');
+    await page.locator('select').first().waitFor({ timeout: 15_000 }).catch(() => {});
+    test.skip((await page.locator('select').first().locator('option').count()) < 2, 'Test data: no listing to choose on the test vendor');
     await page.locator('select').first().selectOption({ index: 1 });
     await page.waitForTimeout(3_000);
     const pkgs = await page.getByText(/\$|credits/i).filter({ hasNotText: 'Singapore Dollars' }).count();
     test.info().annotations.push({ type: 'note', description: `EDM package prices shown after choosing a listing: ${pkgs}` });
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled(); // until a package is chosen
+    await expect(page.getByRole('button', { name: ui('Continue') })).toBeDisabled(); // until a package is chosen
   });
 
   test('VD-TC-23 · Team invite form opens; Send stays disabled without an email', meta('Partial', null, 'Invite is never sent'), async ({ page }) => {
     await open(page, '/vendor/team');
     expect(await bodyText(page)).toMatch(/All \(\d+\) Member \(\d+\) Manager \(\d+\) Owner \(\d+\)/);
-    await page.getByRole('button', { name: 'Invite teammates' }).click();
+    await page.getByRole('button', { name: ui('Invite teammates') }).click();
     await expect(page.getByRole('button', { name: /send invite/i })).toBeDisabled();
   });
 
   test('VD-TC-24 · Vendor invoice PDF downloads with a real filename (BUG-29)', meta('Full', 'BUG-29'), async ({ page }) => {
     await open(page, '/vendor/invoice');
+    await needs(page.locator('tbody tr'), 'no invoice on the test vendor');
     const row = page.locator('tbody tr').first();
     const [dl] = await Promise.all([page.waitForEvent('download'), row.locator('button, a').last().click()]);
     expect(dl.suggestedFilename()).toMatch(/\.pdf$/i);

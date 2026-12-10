@@ -1,0 +1,17 @@
+{
+  "_readme": "Status of every Bug Log item, copied from the UAT Tracker Bug Log (column K). Update this when a status changes. Tests may only link to bugs listed here, never to Confirmed Intended ones, and may only expect a failure (knownBug) for Open or In Progress bugs. Last synced 10 Dec 2026.",
+  "BUG-01": "Fixed", "BUG-02": "Fixed", "BUG-03": "Confirmed Intended", "BUG-04": "Fixed", "BUG-05": "Confirmed Intended",
+  "BUG-06": "Fixed", "BUG-07": "Fixed", "BUG-08": "Fixed", "BUG-09": "Fixed", "BUG-10": "Fixed",
+  "BUG-11": "Fixed", "BUG-12": "Fixed", "BUG-13": "Confirmed Intended", "BUG-14": "Fixed", "BUG-15": "Fixed",
+  "BUG-16": "Fixed", "BUG-17": "Fixed", "BUG-18": "Fixed", "BUG-19": "Fixed", "BUG-20": "Confirmed Intended",
+  "BUG-21": "Fixed", "BUG-22": "Fixed", "BUG-23": "Confirmed Intended", "BUG-24": "Fixed", "BUG-25": "Fixed",
+  "BUG-26": "Fixed", "BUG-27": "Fixed", "BUG-28": "Confirmed Intended", "BUG-29": "Fixed", "BUG-30": "Fixed",
+  "BUG-31": "Fixed", "BUG-32": "Fixed", "BUG-33": "Fixed", "BUG-34": "Fixed", "BUG-35": "Fixed",
+  "BUG-36": "Confirmed Intended", "BUG-37": "Fixed", "BUG-38": "Fixed", "BUG-39": "Fixed", "BUG-40": "Fixed",
+  "BUG-41": "In Progress", "BUG-42": "Fixed", "BUG-43": "Fixed", "BUG-44": "Fixed", "BUG-45": "Fixed",
+  "BUG-46": "Fixed", "BUG-47": "Fixed", "BUG-48": "In Progress", "BUG-49": "Confirmed Intended", "BUG-50": "Fixed",
+  "BUG-51": "In Progress", "BUG-52": "Fixed", "BUG-53": "Confirmed Intended", "BUG-54": "Fixed", "BUG-55": "Fixed",
+  "BUG-56": "Fixed", "BUG-57": "Fixed", "BUG-58": "Fixed", "BUG-59": "Fixed", "BUG-60": "Fixed",
+  "BUG-61": "Fixed", "BUG-62": "Fixed", "BUG-63": "Fixed", "BUG-64": "Fixed", "BUG-65": "Fixed",
+  "BUG-66": "Fixed", "BUG-67": "Open", "BUG-68": "Open", "BUG-69": "Open"
+}

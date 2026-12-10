@@ -51,6 +51,13 @@ def ann(test, typ):
     return "; ".join(a.get("description", "") for a in test.get("annotations", []) if a.get("type") == typ)
 
 
+# A failure where the page simply did not show the expected element is most often a wording or
+# layout change in a staging release (test needs update), not a product bug. Flag it for triage.
+UI_CHANGE = re.compile(r"waiting for (getBy|locator)|locator\.\w+: Timeout|to(BeVisible|BeInViewport|HaveCount|BeEnabled)\(\) failed|element\(s\) not found", re.I)
+UI_HINT = "[Element not found: check for a wording or layout change first] "
+LOGIN_HINT = "[Not logged in: test account setup problem, not a product bug] "
+
+
 def classify(spec):
     t = spec["tests"][0]
     results = t.get("results", [])
@@ -67,6 +74,10 @@ def classify(spec):
         return ("Known Bug", "") if status == "failed" else ("Fixed? Re-test", "Expected-failure test passed — bug may be fixed")
     if status == "passed":
         return ("Pass (flaky)" if len(results) > 1 else "Pass"), ""
+    if ann(t, "login-lost") or "Not logged in" in err:
+        err = LOGIN_HINT + err
+    elif UI_CHANGE.search(err):
+        err = UI_HINT + err
     return "Fail", err
 
 

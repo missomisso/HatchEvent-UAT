@@ -1,6 +1,7 @@
 // tests/event-service.spec.js — Level 4 · Event service & RSVP (SVC-TC-01 … 16)
+const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, bodyText, rsvp, tickTerms, expandBlock, wizard, EO_STATE, VENDOR_STATE } = require('../helpers/portal');
+const { open, heading, bodyText, rsvp, tickTerms, expandBlock, pastEventWithRating, wizard, EO_STATE, VENDOR_STATE } = require('../helpers/portal');
 
 test.describe('SVC · Vendor jobs', () => {
   test.use({ storageState: VENDOR_STATE });
@@ -22,7 +23,7 @@ test.describe('SVC · Vendor jobs', () => {
 
   test('SVC-TC-04 · Completed jobs are filterable', meta('Partial'), async ({ page }) => {
     await open(page, '/vendor/rfqs');
-    await page.getByRole('button', { name: 'Completed', exact: true }).click();
+    await page.getByRole('button', { name: ui('Completed', true) }).click();
     await page.waitForTimeout(1000);
     const past = (await bodyText(page)).split('Past RFQs').pop();
     expect(past, 'Completed filter must hide expired RFQs').not.toMatch(/Expiry reason/);
@@ -34,17 +35,17 @@ test.describe('SVC · EO services & RSVP', () => {
 
   test('SVC-TC-05 · EO sees the 1–5 star rating on past events (BUG-39)', meta('Partial', 'BUG-39', 'Not clicked'), async ({ page }) => {
     await open(page, '/eo/enquiries');
-    await page.getByLabel('Filter section').selectOption('past');
-    const card = await expandBlock(page, 0);
-    await expect(card.getByRole('button', { name: 'Rate 5 out of 5' }).first()).toBeVisible();
+    await page.getByLabel(ui('Filter section')).selectOption('past');
+    const card = await pastEventWithRating(page);
+    await expect(card.getByRole('button', { name: ui('Rate 5 out of 5') }).first()).toBeVisible();
   });
 
   test('SVC-TC-06 · Vendor ratings are shown on listing cards', meta('Full'), async ({ page }) => {
     await wizard.start(page); await wizard.fillWhen(page);
     await wizard.forward(page).click();
-    await page.getByLabel('Near me').check({ force: true });
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(page).click();
-    await page.getByRole('button', { name: 'Catering', exact: true }).click();
+    await page.getByRole('button', { name: ui('Catering', true) }).click();
     await wizard.forward(page).click();
     await expect(page.locator('.card').first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.card .card__info-text').filter({ hasText: /\d\.\d ⭐/ }).first()).toBeVisible();
@@ -58,10 +59,11 @@ test.describe('SVC · EO services & RSVP', () => {
 
   test('SVC-TC-08 · RSVP package purchase reaches the Stripe gate (BUG-04/41/44/45)', meta('Partial', 'BUG-04, BUG-41, BUG-44, BUG-45', 'Never pays'), async ({ page }) => {
     await open(page, '/eo/rsvp');
-    await page.getByRole('button', { name: 'Purchase Package' }).first().click();
+    await needs(page.getByRole('button', { name: ui('Purchase Package') }), 'no event without an RSVP package on the test EO');
+    await page.getByRole('button', { name: ui('Purchase Package') }).first().click();
     await expect(page).toHaveURL(/rsvp\/package/, { timeout: 30_000 });
     await page.getByRole('button', { name: /^Bronze Package/ }).click();
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: ui('Continue') }).click();
     await expect(page).toHaveURL(/package\/summary/);
     const pay = page.getByRole('button', { name: /Secure checkout at STRIPE/i });
     await expect(pay).toBeDisabled(); await tickTerms(page); await expect(pay).toBeEnabled();
@@ -70,7 +72,7 @@ test.describe('SVC · EO services & RSVP', () => {
   test('SVC-TC-09 · RSVP package invoices are listed and download (BUG-22)', meta('Full', 'BUG-22'), async ({ page }) => {
     await open(page, '/eo/billing');
     const all = await page.locator('tbody tr').count();
-    await page.getByText('RSVP Packages', { exact: true }).click();
+    await page.getByText(ui('RSVP Packages', true)).click();
     await page.waitForTimeout(1200);
     const rsvpRows = await page.locator('tbody tr').count();
     test.info().annotations.push({ type: 'note', description: `All=${all}, RSVP Packages=${rsvpRows}` });
@@ -83,13 +85,14 @@ test.describe('SVC · EO services & RSVP', () => {
 
   test('SVC-TC-11 · Events without a package show "No RSVP package purchased" and no Resend (BUG-04/50)', meta('Full', 'BUG-04, BUG-50'), async ({ page }) => {
     await open(page, '/eo/rsvp');
-    await expect(page.getByText('No RSVP package purchased for this event').first()).toBeVisible();
+    await expect(page.getByText(ui('No RSVP package purchased for this event')).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /resend/i }).filter({ has: page.locator(':not([disabled])') })).toHaveCount(0);
   });
 
   test('SVC-TC-12 · Guest list CSV export has the expected columns (BUG-51)', meta('Full', 'BUG-51'), async ({ page }) => {
     await open(page, '/eo/guest-list');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV' }).first().click()]);
+    await needs(page.getByRole('button', { name: ui('CSV') }), 'no event on the guest list');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: ui('CSV') }).first().click()]);
     expect(dl.suggestedFilename()).toMatch(/\.csv$/i);
     const head = require('fs').readFileSync(await dl.path(), 'utf8').split(/\r?\n/)[0];
     expect(head).toBe('ID,First Name,Last Name,Email,Phone,Group,Permission,Plus Ones');

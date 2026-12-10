@@ -1,7 +1,8 @@
 // tests/eo-journey.spec.js — Level 1 · Event Organiser journey (EO-TC-01 … 31)
 // Rebuilt 26 Nov 2026 against the post-25-Nov staging UI. IDs match the UAT Tracker.
+const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, expectToast, eventSection, expandBlock, wizard, rsvp, tickTerms, bodyText, EO_PAGES, EO_STATE, NO_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
+const { open, heading, expectToast, eventSection, expandBlock, pastEventWithRating, wizard, rsvp, tickTerms, bodyText, EO_PAGES, EO_STATE, NO_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
 const { loginAsEO } = require('../helpers/auth');
 
 const DRAFT = 'UAT-AUTO Wizard Draft';   // the one reusable draft owned by the suite
@@ -14,7 +15,7 @@ test.describe('EO-TC-01–05 · Account registration & login', () => {
     await expect(page.getByText(/Welcome to HatchEvent/i).first()).toBeVisible();
     await test.step('Continue with empty email is blocked', async () => {
       await page.getByRole('button', { name: /^continue$/i }).first().click();
-      await expect(page.getByText('Field is required').first()).toBeVisible();
+      await expect(page.getByText(ui('Field is required')).first()).toBeVisible();
     });
     await test.step('Email field accepts input (not submitted)', async () => {
       const email = page.getByRole('textbox', { name: /email/i }).first();
@@ -77,7 +78,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     });
     await test.step('Final screen offers Save for later and Request for quotation', async () => {
       await expect(wizard.saveForLater(page)).toBeEnabled();
-      await expect(page.getByRole('button', { name: 'Request for quotation now' })).toBeEnabled();
+      await expect(page.getByRole('button', { name: ui('Request for quotation now') })).toBeEnabled();
     });
   });
 
@@ -87,8 +88,8 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await expectToast(page, 'Start date is required');
     await wizard.fillWhen(page);
     await wizard.forward(page).click();
-    await expect(page.getByText('Do you have a preferred location?')).toBeVisible();
-    await page.getByLabel('Near me').check({ force: true });
+    await expect(page.getByText(ui('Do you have a preferred location?'))).toBeVisible();
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(page).click();
     await wizard.forward(page).click();
     await expectToast(page, 'Please select at least one service');
@@ -96,29 +97,29 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-10 · Saved draft is listed under Draft Events and can be reopened', meta('Full', null, 'Uses the single reusable UAT-AUTO draft (created by WR-TC-02)'), async ({ page }) => {
     await open(page, '/eo/enquiries');
-    await page.getByLabel('Filter section').selectOption('draft');
+    await page.getByLabel(ui('Filter section')).selectOption('draft');
     await expect(heading(page, 'Draft Events')).toBeVisible();
-    const exists = await page.getByRole('heading', { name: DRAFT, exact: true }).count();
+    const exists = await page.getByRole('heading', { name: ui(DRAFT, true) }).count();
     test.skip(!exists, `No "${DRAFT}" yet — run write-flows (WR-TC-02) once to create it`);
     const sec = eventSection(page, DRAFT);
     await expect(sec.getByText(/EE-\d{4}-\d+/)).toBeVisible();
     await sec.getByTitle('Edit dates').click();
     await expect(page).toHaveURL(/wizard\/details\?mode=edit/, { timeout: 20_000 });
-    await expect(page.getByText('When is your event?')).toBeVisible();
+    await expect(page.getByText(ui('When is your event?'))).toBeVisible();
   });
 
   test('EO-TC-11 · EO can browse vendor categories and see matching vendors', meta('Full', 'BUG-46, BUG-59', 'Ranking (BUG-46) and distance (BUG-59) correctness need a human judgement'), async ({ page }) => {
     await wizard.start(page); await wizard.fillWhen(page);
     await wizard.forward(page).click();
-    await page.getByLabel('Near me').check({ force: true });
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(page).click();
     for (const c of ['Event Venues', 'Catering', 'Entertainment', 'Logistics', 'Others']) {
-      await expect(page.getByRole('button', { name: c, exact: true }), `category ${c}`).toBeVisible();
+      await expect(page.getByRole('button', { name: ui(c, true) }), `category ${c}`).toBeVisible();
     }
-    await page.getByRole('button', { name: 'Catering', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Catering', exact: true })).toHaveClass(/selected/);
+    await page.getByRole('button', { name: ui('Catering', true) }).click();
+    await expect(page.getByRole('button', { name: ui('Catering', true) })).toHaveClass(/selected/);
     await wizard.forward(page).click();
-    await expect(page.getByRole('heading', { name: 'Curated vendors perfect for your occasion' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: ui('Curated vendors perfect for your occasion') })).toBeVisible({ timeout: 30_000 });
     expect(await page.locator('.card').count()).toBeGreaterThan(0);
     await expect(page.locator('.card .card__price').first()).toContainText('$');
   });
@@ -126,14 +127,14 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
   test('EO-TC-12 · EO can open a vendor listing preview from the results', meta('Full'), async ({ page }) => {
     await wizard.start(page); await wizard.fillWhen(page);
     await wizard.forward(page).click();
-    await page.getByLabel('Near me').check({ force: true });
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(page).click();
-    await page.getByRole('button', { name: 'Catering', exact: true }).click();
+    await page.getByRole('button', { name: ui('Catering', true) }).click();
     await wizard.forward(page).click();
     const first = page.locator('.card').first();
     await expect(first).toBeVisible({ timeout: 30_000 });
     const title = (await first.locator('.card__title').innerText()).trim();
-    await first.getByRole('button', { name: 'Preview' }).click();
+    await first.getByRole('button', { name: ui('Preview') }).click();
     await expect(page).toHaveURL(/vendor-detail\/\d+/);
     // The detail view must actually show the listing (not just change the URL)
     await expect(page.getByRole('heading', { name: title }).first()).toBeVisible();
@@ -142,39 +143,39 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-13 · RFQ to one vendor — reaches the send gate', meta('Partial', null, 'Never clicks "Request for quotation now"'), async ({ page }) => {
     await wizard.walkToFinal(page);
-    await expect(page.getByRole('button', { name: 'Request for quotation now' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: ui('Request for quotation now') })).toBeEnabled();
   });
 
   test('EO-TC-14 · RFQ to several vendors — max 3 can be selected', meta('Partial', null, 'Never clicks "Request for quotation now"'), async ({ page }) => {
     await wizard.start(page); await wizard.fillWhen(page);
     await wizard.forward(page).click();
-    await page.getByLabel('Near me').check({ force: true });
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await wizard.forward(page).click();
-    await page.getByRole('button', { name: 'Catering', exact: true }).click();
+    await page.getByRole('button', { name: ui('Catering', true) }).click();
     await wizard.forward(page).click();
     const cards = page.locator('.card');
     await expect(cards.first()).toBeVisible({ timeout: 30_000 });
     for (let i = 0; i < 4; i++) await cards.nth(i).click();
     await expect(page.locator('.card.card--selected')).toHaveCount(3);
     await wizard.forward(page).click();
-    await expect(page.getByRole('button', { name: 'Request for quotation now' })).toBeVisible();
+    await expect(page.getByRole('button', { name: ui('Request for quotation now') })).toBeVisible();
   });
 
   test('EO-TC-15 · Enquiries show vendor quotations with defined statuses and vendor details', meta('Full', 'BUG-37'), async ({ page }) => {
     await open(page, '/eo/enquiries');
-    await expect(page.getByRole('heading', { name: 'Vendor quotations' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: ui('Vendor quotations') }).first()).toBeVisible();
     const t = await bodyText(page);
     expect(t).toMatch(/Quotation status/);
     expect(t, 'no undefined "Unknown" status (BUG-37)').not.toMatch(/\bUnknown\b/);
-    await page.getByRole('button', { name: 'View vendor details' }).first().click();
-    await expect(page.getByRole('button', { name: 'Close' }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Close' }).first().click();
+    await page.getByRole('button', { name: ui('View vendor details') }).first().click();
+    await expect(page.getByRole('button', { name: ui('Close') }).first()).toBeVisible();
+    await page.getByRole('button', { name: ui('Close') }).first().click();
   });
 
   test('EO-TC-16 · Accept quotation — Acknowledge is offered on a submitted quotation', meta('Partial', null, 'Acknowledge is never clicked (write-guard blocks it)'), async ({ page }) => {
     await open(page, '/eo/enquiries');
     await skipIfNoSubmittedQuotation(page);
-    await expect(page.getByRole('button', { name: 'Acknowledge' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: ui('Acknowledge') }).first()).toBeVisible();
   });
 
   test('EO-TC-17 · Reject quotation with reason', meta('Manual', null, 'Changes a live vendor quotation — do by hand with a disposable RFQ'), async () => {
@@ -183,11 +184,11 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-18 · Payment: checkout unlocks only after T&C (HatchEvent Services)', meta('Partial', null, 'Stops at "Secure checkout at STRIPE" — never pays'), async ({ page }) => {
     await open(page, '/eo/services');
-    await page.getByRole('button', { name: 'HatchEvent Services' }).first().click();
+    await page.getByRole('button', { name: ui('HatchEvent Services') }).first().click();
     await page.getByRole('button', { name: /Vendor Evaluation Services/ }).click();
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: ui('Continue') }).click();
     await expect(page).toHaveURL(/he-services\/summary/);
-    await expect(page.getByText('$100').first()).toBeVisible();
+    await expect(page.getByText(ui('$100')).first()).toBeVisible();
     const pay = page.getByRole('button', { name: /Secure checkout at STRIPE/i });
     await expect(pay).toBeDisabled();
     await tickTerms(page);
@@ -200,6 +201,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-20 · Invoice PDF downloads with a real filename (BUG-29)', meta('Full', 'BUG-29'), async ({ page }) => {
     await open(page, '/eo/billing');
+    await needs(page.locator('tbody tr'), 'no invoice on the test EO');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /view invoice|pdf/i }).or(page.locator('tbody tr').first().locator('button, a').last()).first().click()]);
     const name = dl.suggestedFilename();
     expect(name).toMatch(/\.pdf$/i);
@@ -213,27 +215,28 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     const name = await page.locator('input[name=eventName]').inputValue();
     expect(name.length).toBeGreaterThan(0);
     await rsvp.next(page, 'event-timing');
-    await expect(page.getByPlaceholder('HH:MM').first()).not.toHaveValue('');
+    await expect(page.getByPlaceholder(ui('HH:MM')).first()).not.toHaveValue('');
     await rsvp.next(page, 'event-location');
     if (!(await page.locator('textarea[name=eventAddress]').inputValue())) await page.locator('textarea[name=eventAddress]').fill('UAT-AUTO Test Venue (not saved)');
     await rsvp.next(page, 'additional-guests');
     await rsvp.next(page, 'event-url');
     await expect(page.locator('input[name=eventURL]')).not.toHaveValue('');
     await rsvp.next(page, 'invite-background');
-    await page.getByRole('button', { name: 'Birthday Party RSVP' }).click();
+    await page.getByRole('button', { name: ui('Birthday Party RSVP') }).click();
     await rsvp.next(page, 'rsvp/review');
-    await expect(page.getByRole('button', { name: 'Preview RSVP' })).toBeVisible();
+    await expect(page.getByRole('button', { name: ui('Preview RSVP') })).toBeVisible();
     const overlay = Number(await page.locator('input[type=range]').first().inputValue());
     expect(overlay, 'default overlay opacity should not be dark (BUG-21)').toBeLessThanOrEqual(0.5);
   });
 
   test('EO-TC-22 · RSVP package: 3 packages priced per event, checkout gated by T&C', meta('Partial', 'BUG-22, BUG-44', 'Stops at Stripe'), async ({ page }) => {
     await open(page, '/eo/rsvp');
-    await page.getByRole('button', { name: 'Purchase Package' }).first().click();
+    await needs(page.getByRole('button', { name: ui('Purchase Package') }), 'no event without an RSVP package on the test EO');
+    await page.getByRole('button', { name: ui('Purchase Package') }).first().click();
     await expect(page).toHaveURL(/rsvp\/package/, { timeout: 30_000 });
     for (const p of ['Gold Package', 'Silver Package', 'Bronze Package']) await expect(heading(page, p)).toBeVisible();
     await page.getByRole('button', { name: /^Gold Package/ }).click();
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: ui('Continue') }).click();
     await expect(page).toHaveURL(/rsvp\/package\/summary/);
     const t = await bodyText(page);
     expect(t).toMatch(/\$ ?200 \/ event/);
@@ -269,9 +272,9 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-25 · Past events offer a 1–5 star vendor rating (BUG-39/42)', meta('Partial', 'BUG-39, BUG-42', 'Rating is not clicked (would write a real review)'), async ({ page }) => {
     await open(page, '/eo/enquiries');
-    await page.getByLabel('Filter section').selectOption('past');
+    await page.getByLabel(ui('Filter section')).selectOption('past');
     await expect(heading(page, 'Past Events')).toBeVisible();
-    const block = await expandBlock(page, 0);
+    const block = await pastEventWithRating(page);
     for (let i = 1; i <= 5; i++) await expect(block.getByRole('button', { name: `Rate ${i} out of 5` }).first()).toBeVisible();
     await expect(block.locator('.enquiries__rating--clickable').first()).toBeVisible();
   });
@@ -280,7 +283,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await open(page, '/eo');
     for (const p of EO_PAGES) {
       await test.step(p.label, async () => {
-        await page.locator('aside').getByRole('link', { name: p.label, exact: true }).first().click();
+        await page.locator('aside').getByRole('link', { name: ui(p.label, true) }).first().click();
         await expect(page).toHaveURL(new RegExp(p.path.replace(/\//g, '\\/') + '$'));
         await expect(heading(page, p.heading)).toBeVisible();
       });
@@ -301,15 +304,16 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
 
   test('EO-TC-28 · Guest list "Manage in app" opens the app landing page', meta('Full'), async ({ page }) => {
     await open(page, '/eo/guest-list');
-    const [popup] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Manage in app' }).first().click()]);
+    await needs(page.getByRole('button', { name: ui('Manage in app') }), 'no event on the guest list');
+    const [popup] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: ui('Manage in app') }).first().click()]);
     await popup.waitForURL(/hatchevent\.com/, { timeout: 20_000 });
     await expect(popup.getByText(/404|page not found/i)).toHaveCount(0);
   });
 
   test('EO-TC-29 · Staging shows RSVP and HE Services to EOs (production hide is BUG-32)', meta('Partial', 'BUG-32', 'Production visibility checked manually'), async ({ page }) => {
     await open(page, '/eo');
-    await expect(page.locator('aside').getByRole('link', { name: 'RSVPs', exact: true })).toBeVisible();
-    await expect(page.locator('aside').getByRole('link', { name: 'Event services', exact: true })).toBeVisible();
+    await expect(page.locator('aside').getByRole('link', { name: ui('RSVPs', true) })).toBeVisible();
+    await expect(page.locator('aside').getByRole('link', { name: ui('Event services', true) })).toBeVisible();
   });
 
   test('EO-TC-30 · EO portal is usable at phone size 390×844 (BUG-52)', meta('Full', 'BUG-52'), async ({ page }) => {

@@ -48,6 +48,9 @@ jobs:
           npx playwright install --with-deps chromium
           pip install openpyxl
 
+      - name: Check the tests follow the UAT rules (no non-bugs flagged, wording-tolerant selectors)
+        run: node scripts/lint_tests.js
+
       - name: Run Playwright tests
         id: tests
         continue-on-error: true
@@ -110,6 +113,16 @@ jobs:
           for k in ['Pass','Pass (flaky)','Fail','Known Bug','Fixed? Re-test','Manual','Skipped']:
               print(f'| {k} | {c.get(k,0)} |')
           bad = [r for r in rows if r['result'] in ('Fail','Fixed? Re-test')]
+          login = [r for r in bad if r['error'].startswith('[Not logged in')]
+          if login:
+              print(f"\n> **{len(login)} tests failed because a test account could not log in.** This is a setup problem (password, session or login page), not a product bug. Fix the login first, then re-run.")
+          ui = [r for r in bad if r['error'].startswith('[Element not found')]
+          if len(ui) >= 3:
+              print(f"\n> **{len(ui)} tests failed because an element was not found.** Several at once usually means a staging release changed wording or layout. Check the screens before logging bugs: these are most likely tests to update, not product bugs.")
+          data = [r for r in rows if r['result'] == 'Skipped' and 'Test data' in r.get('notes','')]
+          if data:
+              print('\n### Skipped for missing test data (not bugs)')
+              for r in data: print(f"- **{r['tc']}** {r['notes'][:120]}")
           if bad:
               print('\n### Needs attention')
               for r in bad: print(f"- **{r['tc']}** {r['scenario']} — {r['result']}")

@@ -11,6 +11,30 @@ const { test, expect, meta } = require('../helpers/fixtures');
 const { open, heading, expectToast, eventSection, wizard, rsvp, bodyText, EO_STATE } = require('../helpers/portal');
 
 const DRAFT = 'UAT-AUTO Wizard Draft';
+const STUCK = /^UAT-AUTO Wizard Draft \(renamed [^)]*\)$/i;   // left behind by a run that stopped half-way
+
+/** Event enquiries, Draft filter, page fully loaded (clicks before the page is ready are ignored). */
+async function loadDrafts(page) {
+  await open(page, '/eo/enquiries');
+  await page.getByLabel(ui('Filter section')).selectOption('draft');
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+  await expect(heading(page, 'Draft Events')).toBeVisible();
+}
+
+/** Rename a draft through "Edit event name"; retries the click if the dialog does not open. */
+async function renameDraft(page, from, to, { expectValue } = {}) {
+  const box = page.getByRole('textbox', { name: /event name/i });
+  for (let i = 0; i < 3; i++) {
+    await eventSection(page, from).getByRole('button', { name: ui('Edit event name') }).click();
+    if (await box.waitFor({ timeout: 5_000 }).then(() => true, () => false)) break;
+    await page.waitForTimeout(1_000);
+  }
+  if (expectValue) await expect(box).toHaveValue(expectValue);
+  await box.fill(to);
+  await page.getByRole('button', { name: ui('Save', true) }).click();
+  await expectToast(page, 'Event name updated successfully.');
+  await expect(heading(page, to)).toBeVisible();
+}
 const RSVP_ON = /^(rsvp|all)$/i.test(process.env.WRITE_FLOWS || '');
 
 test.describe('WR · Address-book contact lifecycle', () => {
@@ -75,41 +99,42 @@ test.describe('WR · The single reusable UAT-AUTO draft', () => {
   test.use({ storageState: EO_STATE, allowWrites: ['eventTitle', 'draft'] });
 
   test('WR-TC-02 · Draft exists (Save for later, created once) and can be renamed and renamed back', meta('Full', null, 'Creates a draft only if none exists — drafts cannot be deleted (finding)'), async ({ page }) => {
-    await open(page, '/eo/enquiries');
-    await page.getByLabel(ui('Filter section')).selectOption('draft');
+    await loadDrafts(page);
     if (!(await page.getByRole('heading', { name: ui(DRAFT, true) }).count())) {
-      await test.step('Create via Wizard → Save for later', async () => {
-        await wizard.walkToFinal(page);
-        await wizard.saveForLater(page).click();
-        await expectToast(page, 'Draft saved successfully.');
-        await open(page, '/eo/enquiries');
-        await page.getByLabel(ui('Filter section')).selectOption('draft');
-        await eventSection(page, (await page.locator('h3').nth(2).innerText()).trim()).getByRole('button', { name: ui('Edit event name') }).click();
-        await page.getByRole('textbox', { name: /event name/i }).fill(DRAFT);
-        await page.getByRole('button', { name: ui('Save', true) }).click();
-        await expectToast(page, 'Event name updated successfully.');
-      });
+      // Self-heal: an earlier run that stopped half-way leaves the draft named "... (renamed <date>)".
+      // Restore that one instead of creating another draft (drafts cannot be deleted).
+      const stuck = page.getByRole('heading', { name: STUCK });
+      if (await stuck.count()) {
+        await test.step('Restore a draft an earlier run left renamed', async () => {
+          await renameDraft(page, (await stuck.first().innerText()).trim(), DRAFT);
+        });
+      } else {
+        await test.step('Create via Wizard → Save for later', async () => {
+          await wizard.walkToFinal(page);
+          await wizard.saveForLater(page).click();
+          await expectToast(page, 'Draft saved successfully.');
+          await loadDrafts(page);
+          await renameDraft(page, (await page.locator('h3').nth(2).innerText()).trim(), DRAFT);
+        });
+      }
     }
     const renamed = `${DRAFT} (renamed ${new Date().toISOString().slice(0, 10)})`;
-    await test.step('Rename', async () => {
-      await eventSection(page, DRAFT).getByRole('button', { name: ui('Edit event name') }).click();
-      await expect(page.getByRole('textbox', { name: /event name/i })).toHaveValue(DRAFT);
-      await page.getByRole('textbox', { name: /event name/i }).fill(renamed);
-      await page.getByRole('button', { name: ui('Save', true) }).click();
-      await expectToast(page, 'Event name updated successfully.');
-      await expect(heading(page, renamed)).toBeVisible();
-    });
-    await test.step('Name change is reflected after reload', async () => {
-      await page.reload(); await page.getByLabel(ui('Filter section')).selectOption('draft');
-      await expect(heading(page, renamed)).toBeVisible();
-    });
-    await test.step('Rename back', async () => {
-      await eventSection(page, renamed).getByRole('button', { name: ui('Edit event name') }).click();
-      await page.getByRole('textbox', { name: /event name/i }).fill(DRAFT);
-      await page.getByRole('button', { name: ui('Save', true) }).click();
-      await expectToast(page, 'Event name updated successfully.');
-      await expect(heading(page, DRAFT)).toBeVisible();
-    });
+    try {
+      await test.step('Rename', async () => {
+        await renameDraft(page, DRAFT, renamed, { expectValue: DRAFT });
+      });
+      await test.step('Name change is reflected after reload', async () => {
+        await loadDrafts(page);
+        await expect(heading(page, renamed)).toBeVisible();
+      });
+    } finally {
+      // Always put the name back, even when a step above failed, so the next run finds the draft.
+      await test.step('Rename back', async () => {
+        await loadDrafts(page);
+        if (await page.getByRole('heading', { name: ui(renamed, true) }).count()) await renameDraft(page, renamed, DRAFT);
+        await expect(heading(page, DRAFT)).toBeVisible();
+      });
+    }
   });
 
   test('WR-TC-02b · Rename cancelled with Cancel keeps the old name', meta('Full'), async ({ page }) => {

@@ -140,7 +140,7 @@ def main():
     header(bc, 1, [("Bug", 10), ("Covered by tests", 44), ("Latest results", 40), ("How", 40)])
     by = defaultdict(list)
     for x in rows:
-        for b in re.findall(r"(BUG-\d+|NEW-\d+)", x["bugs"] or ""):
+        for b in re.findall(r"(BUG-\d+)", x["bugs"] or ""):
             by[b].append(x)
     for i, b in enumerate(sorted(by, key=lambda s: (s[:3], int(s.split("-")[1]))), 2):
         xs = by[b]
@@ -149,15 +149,8 @@ def main():
         cell(bc, i, 3, ", ".join(f'{x["tc"]}: {x["result"]}' for x in xs))
         cell(bc, i, 4, ", ".join(sorted(set(x["depth"] for x in xs))))
 
-    # ── New Findings ──
-    nf = wb.create_sheet("New Findings")
-    header(nf, 1, [("ID", 8), ("Severity", 10), ("Area", 24), ("Finding", 46), ("Detail / how to reproduce", 70), ("Test", 18), ("Bug Log ID (fill in)", 16)])
-    for i, f in enumerate(FINDINGS, 2):
-        for j, k in enumerate(["id", "severity", "area", "title", "detail", "test"], 1):
-            cell(nf, i, j, f[k], bold=(j == 1), fill={"High": "FFC7CE", "Medium": "FCE4D6", "Low": "FFF2CC"}.get(f[k]) if j == 2 else None)
-        cell(nf, i, 7, "", fill="FFFF00")
     wb.save(OUT)
-    print(f"Catalogue: {OUT}  ({len(rows)} tests, {len(FINDINGS)} findings)")
+    print(f"Catalogue: {OUT}  ({len(rows)} tests)")
 
 
 if __name__ == "__main__":

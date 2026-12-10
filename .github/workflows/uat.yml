@@ -8,7 +8,7 @@ on:
         required: true
         default: 'all'
         type: choice
-        options: [all, eo, vendor, rfq, svc, access, validation, bugs, health, writes]
+        options: [all, eo, vendor, rfq, svc, access, validation, health, writes]
       write_flows:
         description: 'Also re-save the RSVP design (WR-TC-03/04)?'
         required: true

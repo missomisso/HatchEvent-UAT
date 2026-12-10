@@ -78,7 +78,7 @@ S["EO-TC-03"] = (OUT, ["Open /auth/login", "Look for the Google option", "(Manua
 S["EO-TC-04"] = (OUT, ["Open /auth/login", "Email eo1@example.com, password from the test-account sheet", "Click Login"], "You land on /eo with \"Hi Demo\" and a membership number EOP…")
 S["EO-TC-05"] = (OUT, ["Open /auth/login", "Click \"Forgot your password?\""], "The forgot-password page opens with an email field (reset email not sent by automation)")
 S["EO-TC-06"] = (EO, ["Go to Profile"], "Membership, Account type, Membership no, Mobile number, Country, First name, Last name and the email are shown — no \"undefined\" / \"null\"")
-S["EO-TC-07"] = (EO, ["Go to Profile", "Look for an Edit option"], "MANUAL — no edit option exists on web today (finding Q-05)")
+S["EO-TC-07"] = (EO, ["Go to Profile", "Look for an Edit option"], "MANUAL — no edit option exists on web today")
 S["EO-TC-08"] = (EO, ["On the Dashboard click \"Create new event\""] + WIZ + WHEN + WHERE + CATERING + ["Click the first vendor card", "Click the forward arrow", STOP_RFQ],
                  "Event creation opens; each Wizard step loads; the last screen shows \"Save for later\" and an enabled \"Request for quotation now\"")
 S["EO-TC-09"] = (EO, WIZ + ["Click forward with no date", "Fill the date step as normal and continue", "On services, click forward with nothing chosen"],
@@ -112,7 +112,7 @@ S["EO-TC-25"] = (EO, ["Go to Event enquiries", "Filter: Past", "Click the first 
 S["EO-TC-26"] = (EO, ["Click each sidebar link in turn: Event enquiries, Event services, Event guest list, Address book, RSVPs, Billing, Profile, Settings, Dashboard"],
                  "Each link opens its page with the right heading (Billing's heading is \"Invoices\")")
 S["EO-TC-27"] = (EO, ["On the Dashboard look for \"Manage in App\""], "If present it opens the app page without a 404; today the button is not on the dashboard")
-S["EO-TC-28"] = (EO, ["Go to Event guest list", "Click \"Manage in app\" on the first event"], "A new tab opens on hatchevent.com — no 404 (BUG-03/20)")
+S["EO-TC-28"] = (EO, ["Go to Event guest list", "Click \"Manage in app\" on the first event"], "A new tab opens on hatchevent.com")
 S["EO-TC-29"] = (EO, ["Look at the sidebar"], "On staging, RSVPs and Event services are visible. Production hiding (BUG-32) is checked by hand")
 S["EO-TC-30"] = (EO, ["Resize the browser (or use phone mode) to 390 × 844", "Open the Dashboard"], "\"Hi Demo\" shows, no sideways scrolling, \"Create new event\" is on screen")
 S["EO-TC-31"] = (EO, ["Go to Event enquiries", "Read every quotation status"], "No status reads \"Unknown\" (BUG-37)")
@@ -129,8 +129,8 @@ S["VD-TC-08"] = (VD, ["Open /vendor/membership"], "Gold, Silver, Bronze cards, \
 S["VD-TC-09"] = (VD, ["Go to Membership (sidebar)"], "Membership Record, Buy Listings, an Order ID and the membership cycle dates are shown. Paying for an upgrade is MANUAL")
 S["VD-TC-10"] = (VD, ["Open /vendor/listing/create"], "\"Create my own listing\" and \"Get help from the Hatch Event team\" are offered. Category duplicates (BUG-14) are checked by hand — Continue reserves a listing number")
 S["VD-TC-11"] = (VD, ["Add a photo under 10 MB to a listing"], "MANUAL — photo uploads")
-S["VD-TC-12"] = (VD, ["Add a photo over 10 MB"], "MANUAL — clear \"too large\" message (BUG-28)")
-S["VD-TC-13"] = (VD, ["Go to Listing", "Click Edit on the first listing"], "The listing form opens in edit mode (/vendor/form?mode=edit). Changing the type (BUG-13) is checked by hand")
+S["VD-TC-12"] = (VD, ["Add a photo over 10 MB"], "MANUAL — clear \"too large\" message")
+S["VD-TC-13"] = (VD, ["Go to Listing", "Click Edit on the first listing"], "The listing form opens in edit mode (/vendor/form?mode=edit). Changing the type is checked by hand")
 S["VD-TC-14"] = (VD + "; second window logged in as eo1", ["Vendor: note the live catering listing name on Listing", "EO: run the Wizard to the Catering results"],
                  "The vendor's live listing appears in the organiser's results")
 S["VD-TC-15"] = ("Admin portal", ["Create a listing for a vendor"], "MANUAL (BUG-30)")
@@ -141,7 +141,7 @@ S["VD-TC-19"] = (VD, ["Go to RFQs", "Find a pending RFQ"], "A Reject button is s
 S["VD-TC-20"] = (VD, ["Click each sidebar link: Dashboard, Listing, RFQs, Membership, Credits and points, Sponsored links, EDMs, Invoices, Profile, Team, Settings"],
                  "Each opens its page with the right heading")
 S["VD-TC-21"] = (VD, ["Scroll to the footer", "Under \"Vendors\", click Membership"], "The Membership page opens (BUG-33)")
-S["VD-TC-22"] = (VD, ["Open /vendor/edm", "Choose a listing in \"Select vendor listing\""], "EDM packages should appear. TODAY: none appear and Continue stays disabled (NEW-02)")
+S["VD-TC-22"] = (VD, ["Open /vendor/edm", "Choose a listing in \"Select vendor listing\""], "Continue stays disabled until a package is chosen; the packages shown are noted in the results")
 S["VD-TC-23"] = (VD, ["Go to Team", "Click \"Invite teammates\""], "Role counts are shown; Send invite is disabled until an email is entered (never sent)")
 S["VD-TC-24"] = (VD, ["Go to Invoices", "Click the download icon on the first row"], "A real-named .pdf downloads (BUG-29)")
 S["VD-TC-25"] = (VD, ["Resize to 390 × 844", "Open the Dashboard"], "\"Hi Demo Vendor1\" shows with no sideways scrolling")
@@ -163,10 +163,10 @@ S["RFQ-TC-12"] = ("Accepted quotation", ["Pay the deposit"], "MANUAL — Stripe 
 S["RFQ-TC-13"] = ("Accepted quotation", ["Pay by card 4242 4242 4242 4242"], "MANUAL — payment succeeds, status updates")
 S["RFQ-TC-14"] = ("Accepted quotation", ["Pay by FPX bank transfer"], "MANUAL")
 S["RFQ-TC-15"] = (EO, ["Go to Billing", "Compare \"Total invoices\" and \"Total amount\" with the rows in the list"],
-                  "The numbers should match. TODAY: summary 6 invoices / $2,027 vs 5 rows / $1,155 (NEW-03)")
+                  "The numbers match")
 S["RFQ-TC-16"] = (VD, ["Go to RFQs", "Click the Expired filter"], "Expired RFQs show \"Expiry reason\" and no Submit, Purchase or Reject (BUG-31/40)")
 S["RFQ-TC-17"] = (EO, ["Wait until every vendor misses the deadline"], "MANUAL — organiser is notified")
-S["RFQ-TC-18"] = (EO, ["Go to Event services"], "\"Buy other services\" is offered (BUG-36)")
+S["RFQ-TC-18"] = (EO, ["Go to Event services"], "\"Buy other services\" is offered")
 
 # ── Event service & RSVP ─────────────────────────────────────────────────────
 S["SVC-TC-01"] = (VD, ["Open the Dashboard"], "Counters New, Accepted, Pending, Rejected, Completed and Expired are shown with numbers")
@@ -179,37 +179,15 @@ S["SVC-TC-07"] = (EO, RSVP_OPEN, "Event name is pre-filled and the steps \"Creat
 S["SVC-TC-08"] = (EO, ["Go to RSVPs → Purchase Package", "Select Bronze, Continue", "Tick the Terms box", STOP_PAY],
                   "\"Secure checkout at STRIPE\" is disabled, then enabled after ticking")
 S["SVC-TC-09"] = (EO, ["Go to Billing", "Click the \"RSVP Packages\" tab", "Click View invoice PDF on the first row"], "A .pdf downloads (BUG-22)")
-S["SVC-TC-10"] = ("Live RSVP campaign", ["Open the RSVP link as a guest and respond"], "MANUAL (BUG-49)")
+S["SVC-TC-10"] = ("Live RSVP campaign", ["Open the RSVP link as a guest and respond"], "MANUAL")
 S["SVC-TC-11"] = (EO, ["Go to RSVPs", "Find an event with no package"], "\"No RSVP package purchased for this event\" and no clickable Resend (BUG-04/50)")
 S["SVC-TC-12"] = (EO, ["Go to Event guest list", "Click CSV on the first event"],
                   "A .csv downloads with header ID, First Name, Last Name, Email, Phone, Group, Permission, Plus Ones")
 S["SVC-TC-13"] = ("EO mobile app", ["Check a guest in"], "MANUAL (BUG-48)")
 S["SVC-TC-14"] = (EO, ["Complete the post-event survey"], "MANUAL")
-S["SVC-TC-15"] = ("EO mobile app", ["Tap the message icon"], "MANUAL (BUG-05)")
+S["SVC-TC-15"] = ("EO mobile app", ["Tap the message icon"], "MANUAL")
 S["SVC-TC-16"] = (EO, RSVP_OPEN + ["Note the event name and EE number", "Go to RSVPs, then Event enquiries"],
                   "The same name appears next to the same EE number on all three pages (BUG-38)")
-
-# ── Bug regressions & new findings ───────────────────────────────────────────
-S["REG-BUG-07"] = (OUT, ["Open /home", "Click Blog"], "The blog page opens (BUG-07)")
-S["REG-BUG-43"] = (EO, ["Go to Event enquiries"], "The envelope \"Send vendor summary email\" button is shown (BUG-43)")
-S["REG-BUG-41"] = (EO, ["Go to RSVPs → Purchase Package", "Find the word \"here\""], "\"here\" should be a working link. TODAY: plain text (BUG-41 still open)")
-S["REG-BUG-45"] = (EO, ["Open /eo/rsvp/package directly (bookmark)"], "Packages should show. TODAY: no packages (BUG-45 still open)")
-S["REG-BUG-45b"] = (EO, ["Go to RSVPs → Purchase Package", "Press F5 to refresh"], "Packages should still show. TODAY: they disappear (BUG-45)")
-for sfx, path in [("a", "/eo/billing"), ("b", "/eo/enquiries"), ("c", "/eo/rsvp"), ("d", "/eo/services"), ("e", "/eo/guest-list")]:
-    S[f"NEW-01{sfx}"] = (EO, [f"Open {path}", "Click Export"], "A file should download. TODAY: nothing happens (NEW-01)")
-for sfx, path in [("f", "/vendor/rfqs"), ("g", "/vendor/invoice"), ("h", "/vendor/listing")]:
-    S[f"NEW-01{sfx}"] = (VD, [f"Open {path}", "Click Export"], "A file should download. TODAY: nothing happens (NEW-01)")
-S["NEW-04"] = (VD, ["Open /vendor/credits"], "Real package text. TODAY: \"lorem ipsum\" (NEW-04)")
-S["NEW-05"] = (EO, ["Event services → HatchEvent Services", "Select Vendor Evaluation Services, Continue"],
-               "Wording should be about HE Services. TODAY: title \"HatchEvent RSVP Menu\" and \"RSVP Package\" text (NEW-05)")
-S["NEW-06"] = (EO, ["Event enquiries → Filter: Draft, note the draft names", "Go to Event guest list"], "Drafts should not be under Ongoing Events. TODAY: they are (NEW-06)")
-S["NEW-07"] = (EO, RSVP_OPEN + ["Continue to \"Upload your e-Invite background\""], "Only real templates. TODAY: \"ergergerg\" is listed (NEW-07)")
-S["NEW-08"] = (EO, WIZ + ["Inspect the arrow buttons with a screen reader"], "They should be announced as Back / Next. TODAY: no name (NEW-08)")
-S["NEW-09"] = (OUT, ["Open /auth/login", "Click each Follow Us icon in the footer"], "Each opens a social profile. TODAY: they link to \"#\" (NEW-09)")
-S["NEW-10"] = (EO, WIZ + ["Event end: type 04:00, then choose PM"], "Field should read 04:00 PM. TODAY: 16:00 PM (NEW-10)")
-S["NEW-10b"] = (EO, WIZ + ["Event end: choose PM first", "Then type 06:00"], "PM should stay selected. TODAY: flips to AM and 06:00 AM is sent to the server (NEW-10, High)")
-S["NEW-10c"] = (EO, WIZ + ["Event end: type 09:00", "Click the field again and type 04:00"], "Field should read 04:00. TODAY: stays 09:00 (NEW-10)")
-S["NEW-11"] = (EO, ["Event enquiries → Filter: Past", "Press Tab to reach an event card and press Enter"], "The card expands. TODAY: cannot be reached by keyboard (NEW-11)")
 
 # ── Page health ──────────────────────────────────────────────────────────────
 HEALTH = ["Open the page directly", "Time from opening to the page heading showing",

@@ -79,7 +79,7 @@ test.describe('SVC · EO services & RSVP', () => {
     expect(dl.suggestedFilename()).toMatch(/\.pdf$/i);
   });
 
-  test('SVC-TC-10 · External guest submits RSVP via shared link', meta('Manual', 'BUG-49', 'Needs a live RSVP campaign'), async () => { test.skip(true, 'Manual'); });
+  test('SVC-TC-10 · External guest submits RSVP via shared link', meta('Manual', null, 'Needs a live RSVP campaign'), async () => { test.skip(true, 'Manual'); });
 
   test('SVC-TC-11 · Events without a package show "No RSVP package purchased" and no Resend (BUG-04/50)', meta('Full', 'BUG-04, BUG-50'), async ({ page }) => {
     await open(page, '/eo/rsvp');
@@ -87,7 +87,7 @@ test.describe('SVC · EO services & RSVP', () => {
     await expect(page.getByRole('button', { name: /resend/i }).filter({ has: page.locator(':not([disabled])') })).toHaveCount(0);
   });
 
-  test('SVC-TC-12 · Guest list CSV export has the expected columns (BUG-51/53)', meta('Full', 'BUG-51, BUG-53'), async ({ page }) => {
+  test('SVC-TC-12 · Guest list CSV export has the expected columns (BUG-51)', meta('Full', 'BUG-51'), async ({ page }) => {
     await open(page, '/eo/guest-list');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV' }).first().click()]);
     expect(dl.suggestedFilename()).toMatch(/\.csv$/i);
@@ -97,7 +97,7 @@ test.describe('SVC · EO services & RSVP', () => {
 
   test('SVC-TC-13 · Guest check-in', meta('Manual', 'BUG-48', 'Mobile app'), async () => { test.skip(true, 'Manual'); });
   test('SVC-TC-14 · Post-event survey', meta('Manual'), async () => { test.skip(true, 'Manual'); });
-  test('SVC-TC-15 · EO mobile app message/email action', meta('Manual', 'BUG-05', 'Mobile app'), async () => { test.skip(true, 'Manual'); });
+  test('SVC-TC-15 · EO mobile app message/email action', meta('Manual', null, 'Mobile app'), async () => { test.skip(true, 'Manual'); });
 
   test('SVC-TC-16 · Event name is the same on RSVP editor, RSVP list and enquiries (BUG-38)', meta('Full', 'BUG-38'), async ({ page }) => {
     await rsvp.openEditor(page);

@@ -149,7 +149,6 @@ test.describe('WR · RSVP design save (opt-in)', () => {
   });
 
   test('WR-TC-04 · Invite stage wording matches the sidebar ("Event guest list") (BUG-55)', meta('Full', 'BUG-55'), async ({ page }) => {
-    test.fail(true, 'BUG-55 open — button says "Guest List Management dashboard"');
     await toInviteStage(page);
     await page.getByRole('button', { name: 'Save and continue' }).click();
     await rsvp.step(page, 'rsvp/upload-contacts');

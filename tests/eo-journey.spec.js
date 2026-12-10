@@ -287,7 +287,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     }
   });
 
-  test('EO-TC-27 · Dashboard "Manage in App" (BUG-23)', meta('Full', 'BUG-23'), async ({ page }) => {
+  test('EO-TC-27 · Dashboard "Manage in App"', meta('Full'), async ({ page }) => {
     await open(page, '/eo');
     const btn = page.getByRole('button', { name: /manage in app/i }).or(page.getByRole('link', { name: /manage in app/i }));
     if (await btn.count() === 0) {
@@ -299,7 +299,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await expect(popup.getByText(/404|not found/i)).toHaveCount(0);
   });
 
-  test('EO-TC-28 · Guest list "Manage in app" opens the app landing page (BUG-03/20)', meta('Full', 'BUG-03, BUG-20'), async ({ page }) => {
+  test('EO-TC-28 · Guest list "Manage in app" opens the app landing page', meta('Full'), async ({ page }) => {
     await open(page, '/eo/guest-list');
     const [popup] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Manage in app' }).first().click()]);
     await popup.waitForURL(/hatchevent\.com/, { timeout: 20_000 });

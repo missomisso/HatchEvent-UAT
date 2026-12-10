@@ -56,8 +56,7 @@ test.describe('RFQ · EO side', () => {
     test(`RFQ-TC-${id} · ${name}`, meta('Manual', bug, 'Real payment — Stripe test mode by a person'), async () => { test.skip(true, 'Manual — payment'); });
   }
 
-  test('RFQ-TC-15 · Billing summary (count & total amount) matches the invoice list', meta('Full', 'BUG-29, NEW-03', 'NEW-03: 26 Nov — summary says 6 invoices / $2,027 but list shows 5 rows totalling $1,155'), async ({ page }) => {
-    test.fail(true, 'NEW-03 — Billing summary does not match invoice list (still present)');
+  test('RFQ-TC-15 · Billing summary (count & total amount) matches the invoice list', meta('Full'), async ({ page }) => {
     await open(page, '/eo/billing');
     const t = await bodyText(page);
     const total = +(t.match(/Total invoices (\d+)/) || [])[1];
@@ -71,7 +70,7 @@ test.describe('RFQ · EO side', () => {
 
   test('RFQ-TC-17 · EO notified when all vendors miss the deadline', meta('Manual'), async () => { test.skip(true, 'Manual — email/notification'); });
 
-  test('RFQ-TC-18 · EO can choose other services after a rejection (BUG-36)', meta('Partial', 'BUG-36'), async ({ page }) => {
+  test('RFQ-TC-18 · EO can choose other services after a rejection', meta('Partial'), async ({ page }) => {
     await open(page, '/eo/services');
     await expect(page.getByRole('button', { name: 'Buy other services' }).first()).toBeVisible();
   });
@@ -91,7 +90,7 @@ test.describe('RFQ · Vendor side', () => {
   test('RFQ-TC-05 · Vendor adds line items; totals auto-calculate', meta('Manual', 'BUG-54', 'Requires submitting a real quotation'), async () => { test.skip(true, 'Manual'); });
   test('RFQ-TC-06 · Vendor sets deposit % and balance due date', meta('Manual', null, 'Requires submitting a real quotation'), async () => { test.skip(true, 'Manual'); });
 
-  test('RFQ-TC-16 · Expired RFQs show reason and no actions (BUG-31, BUG-40)', meta('Full', 'BUG-31, BUG-40'), async ({ page }) => {
+  test('RFQ-TC-16 · Expired RFQs show reason and no actions (BUG-40)', meta('Full', 'BUG-40'), async ({ page }) => {
     await open(page, '/vendor/rfqs');
     await page.getByRole('button', { name: 'Expired', exact: true }).click();
     const t = await bodyText(page);

@@ -8,7 +8,7 @@ const { heading, qualityScan, EO_PAGES, VENDOR_PAGES, FLOW_PAGES, EO_STATE, VEND
 const BUDGET_MS = 10_000;     // hard fail
 const WARN_MS = 5_000;        // annotate as slow
 const KNOWN = {
-  '/vendor/credits': 'NEW-04 lorem ipsum in package copy',
+  '/vendor/credits': 'BUG-69: credit package wording (lorem ipsum)',
   '/vendor/listing': 'Test-data: two listing locations are "Lorem Ipsum Sit Amet" addresses',
 };
 

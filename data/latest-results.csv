@@ -158,8 +158,8 @@ VD-TC-23,Vendor Registration,Team invite form opens; Send stays disabled without
 VD-TC-24,Vendor Registration,Vendor invoice PDF downloads with a real filename (BUG-29),Pass,2026-12-10,40,Full,BUG-29,
 VD-TC-25,Vendor Registration,Vendor portal is usable at phone size 390×844,Pass,2026-12-10,40,Full,,
 VD-TC-26,Vendor Registration,Terms of Use and Privacy Policy links on registration resolve (BUG-34),Pass,2026-12-10,40,Full,BUG-34,
-WR-TC-01,Write Flows (UAT-AUTO),Create → find → edit → delete a UAT-AUTO contact,Pass,2026-12-10,40,Full,,
-WR-TC-02,Write Flows (UAT-AUTO),"Draft exists (Save for later, created once) and can be renamed and renamed back",Fail,2026-12-10,40,Full,,[Element not found: check for a wording or layout change first] TimeoutError: locator.fill: Timeout 15000ms exceeded.
-WR-TC-02b,Write Flows (UAT-AUTO),Rename cancelled with Cancel keeps the old name,Skipped,2026-12-10,40,Full,,
-WR-TC-03,Write Flows (UAT-AUTO),RSVP design saves and moves to the Invite (add contacts) stage,Skipped,2026-12-10,40,Full,,
-WR-TC-04,Write Flows (UAT-AUTO),"Invite stage wording matches the sidebar (""Event guest list"") (BUG-55)",Skipped,2026-12-10,40,Full,BUG-55,
+WR-TC-01,Write Flows (UAT-AUTO),Create → find → edit → delete a UAT-AUTO contact,Pass,2026-12-10,41,Full,,
+WR-TC-02,Write Flows (UAT-AUTO),"Draft exists (Save for later, created once) and can be renamed and renamed back",Pass,2026-12-10,41,Full,,
+WR-TC-02b,Write Flows (UAT-AUTO),Rename cancelled with Cancel keeps the old name,Pass,2026-12-10,41,Full,,
+WR-TC-03,Write Flows (UAT-AUTO),RSVP design saves and moves to the Invite (add contacts) stage,Skipped,2026-12-10,41,Full,,
+WR-TC-04,Write Flows (UAT-AUTO),"Invite stage wording matches the sidebar (""Event guest list"") (BUG-55)",Skipped,2026-12-10,41,Full,BUG-55,

@@ -1846,3 +1846,8 @@ VD-TC-25,Vendor Registration,Vendor portal is usable at phone size 390×844,Pass
 VD-TC-26,Vendor Registration,Terms of Use and Privacy Policy links on registration resolve (BUG-34),Pass,2026-12-10,40,Full,BUG-34,
 AC-TC-19,Access Control,"EO logout asks for confirmation, then ends the session",Pass,2026-12-10,40,Full,,
 AC-TC-20,Access Control,Vendor logout ends the session,Pass,2026-12-10,40,Full,,
+WR-TC-01,Write Flows (UAT-AUTO),Create → find → edit → delete a UAT-AUTO contact,Pass,2026-12-10,41,Full,,
+WR-TC-02,Write Flows (UAT-AUTO),"Draft exists (Save for later, created once) and can be renamed and renamed back",Pass,2026-12-10,41,Full,,
+WR-TC-02b,Write Flows (UAT-AUTO),Rename cancelled with Cancel keeps the old name,Pass,2026-12-10,41,Full,,
+WR-TC-03,Write Flows (UAT-AUTO),RSVP design saves and moves to the Invite (add contacts) stage,Skipped,2026-12-10,41,Full,,
+WR-TC-04,Write Flows (UAT-AUTO),"Invite stage wording matches the sidebar (""Event guest list"") (BUG-55)",Skipped,2026-12-10,41,Full,BUG-55,

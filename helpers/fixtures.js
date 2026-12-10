@@ -31,8 +31,14 @@ const NEVER = [/stripe\.com/, /checkout/i, /\/payment/i, /quotation/i, /rfq/i, /
 const test = base.test.extend({
   allowWrites: [[], { option: true }],   // e.g. test.use({ allowWrites: ['contacts'] })
 
-  health: [async ({ page, allowWrites }, use, testInfo) => {
-    const h = { consoleErrors: [], pageErrors: [], serverErrors: [], blocked: [], writes: [] };
+  health: [async ({ page, allowWrites, storageState }, use, testInfo) => {
+    const h = { consoleErrors: [], pageErrors: [], serverErrors: [], blocked: [], writes: [], loginLost: false };
+    // LOGIN CHECK — a test that runs with a saved EO/vendor session but lands on the login page has a
+    // setup problem (expired session, wrong password), not a product bug. open() stops with
+    // "Not logged in"; any other failure in such a test is labelled the same way in the results.
+    const expectLogin = typeof storageState === 'string';
+    page.__uatExpectLogin = expectLogin;
+    page.on('framenavigated', f => { if (expectLogin && f === page.mainFrame() && /\/auth\/login/.test(f.url())) h.loginLost = true; });
     const allowed = [...ALWAYS_ALLOWED, ...allowWrites.flatMap(s => WRITE_SCOPES[s] || [])];
 
     page.on('console', m => { if (m.type() === 'error') h.consoleErrors.push(m.text().slice(0, 250)); });
@@ -57,6 +63,7 @@ const test = base.test.extend({
 
     await use(h);
 
+    if (h.loginLost) testInfo.annotations.push({ type: 'login-lost', description: 'Landed on the login page with a saved session' });
     const note = (type, arr) => { if (arr.length) testInfo.annotations.push({ type, description: [...new Set(arr)].slice(0, 8).join(' | ') }); };
     note('api-5xx', h.serverErrors);
     note('page-error', h.pageErrors);
@@ -76,8 +83,15 @@ module.exports = { test, expect: base.expect, WRITE_SCOPES };
  */
 function meta(depth, bugs, note) {
   const annotation = [{ type: 'depth', description: depth }];
-  if (bugs) annotation.push({ type: 'bug', description: bugs });
+  // Only real Bug Log bugs are linked (never Confirmed Intended or unknown IDs) — see helpers/robust.js
+  const { keep, dropped } = bugLinks(bugs);
+  if (keep) annotation.push({ type: 'bug', description: keep });
+  if (dropped.length) annotation.push({ type: 'note', description: `Not linked (not an open or fixed Bug Log bug): ${dropped.join(', ')}` });
   if (note) annotation.push({ type: 'note', description: note });
   return { annotation };
 }
+const { bugLinks, knownBug, ui, needs } = require('./robust');
 module.exports.meta = meta;
+module.exports.knownBug = knownBug;
+module.exports.ui = ui;
+module.exports.needs = needs;

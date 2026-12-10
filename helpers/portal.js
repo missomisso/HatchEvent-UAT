@@ -1,5 +1,6 @@
 // helpers/portal.js — page knowledge for portal.staging.hatchevent.com (verified 26 Nov 2026)
 const { expect } = require('@playwright/test');
+const { ui, needs } = require('./robust');
 
 const EO_STATE = '.auth/eo.json';
 const VENDOR_STATE = '.auth/vendor.json';
@@ -41,13 +42,14 @@ async function open(page, path) {
   const t0 = Date.now();
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+  if (page.__uatExpectLogin && !/^\/auth/.test(path) && /\/auth\/login/.test(page.url()))
+    throw new Error('Not logged in: the saved test account session failed (setup problem, not a product bug)');
   return Date.now() - t0;
 }
 
 function heading(page, h) {
-  return typeof h === 'string'
-    ? page.getByRole('heading', { name: h, exact: true }).first()
-    : page.getByRole('heading', { name: h }).first();
+  // Wording-tolerant: a string heading matches whole, ignoring case, spacing and known renames
+  return page.getByRole('heading', { name: typeof h === 'string' ? ui(h, true) : h }).first();
 }
 
 /** Toast messages render in .toast-item */
@@ -60,7 +62,7 @@ async function expectToast(page, text) {
 
 /** Event section on Enquiries/RSVP/Guest list/Services pages, located by its H3 title */
 function eventSection(page, title) {
-  return page.getByRole('heading', { name: title, exact: true }).first()
+  return page.getByRole('heading', { name: ui(title, true) }).first()
     .locator("xpath=ancestor::*[./*[contains(@class,'card-body')]][1]");
 }
 /** Event cards on Enquiries can be collapsed (past events are). The clickable header is a <div>
@@ -73,19 +75,32 @@ async function expandBlock(page, n = 0) {
   return card;
 }
 
+/** First past-event card on Enquiries that shows vendor rating stars. Events move into "Past" as their
+ *  date passes, and one with only expired quotations has no stars, so the first card is not enough.
+ *  Skips with "Test data" when no past event has a rateable quotation. */
+async function pastEventWithRating(page, max = 8) {
+  const { test } = require('@playwright/test');
+  const n = Math.min(await page.locator('.card-header--clickable').count(), max);
+  for (let i = 0; i < n; i++) {
+    const card = await expandBlock(page, i);
+    if (await card.getByRole('button', { name: /Rate \d out of 5/i }).count()) return card;
+  }
+  test.skip(true, 'Test data: no past event with a rateable vendor quotation on the test EO');
+}
+
 // ── Event-creation Wizard ────────────────────────────────────────────────
 const wizard = {
-  forward: page => page.getByRole('button', { name: 'Save for later' }).locator('xpath=following-sibling::button[1]'),
-  saveForLater: page => page.getByRole('button', { name: 'Save for later' }),
+  forward: page => page.getByRole('button', { name: ui('Save for later') }).locator('xpath=following-sibling::button[1]'),
+  saveForLater: page => page.getByRole('button', { name: ui('Save for later') }),
   async start(page, type = 'Birthday') {
     await open(page, '/events/create/wizard');
     const box = page.getByRole('textbox').first();
     await box.fill(type); await box.press('Enter');
     await page.waitForURL(/wizard\/details/, { timeout: 20_000 });
-    await expect(page.getByText('When is your event?')).toBeVisible();
+    await expect(page.getByText(ui('When is your event?'))).toBeVisible();
   },
   async pickDate(page, pickerIndex, date) {
-    await page.getByRole('button', { name: 'Open date picker' }).nth(pickerIndex).click();
+    await page.getByRole('button', { name: ui('Open date picker') }).nth(pickerIndex).click();
     const label = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const cal = page.locator('.flatpickr-calendar.open');
     for (let i = 0; i < 18; i++) {
@@ -96,9 +111,9 @@ const wizard = {
     throw new Error('Date not found in picker: ' + label);
   },
   async typeTime(page, idx, hhmm, ampm) {
-    const t = page.getByPlaceholder('HH:MM').nth(idx);
+    const t = page.getByPlaceholder(ui('HH:MM')).nth(idx);
     await t.click(); await t.pressSequentially(hhmm.replace(':', '')); await t.blur();
-    await page.getByLabel('Select AM or PM').nth(idx).selectOption(ampm);
+    await page.getByLabel(ui('Select AM or PM')).nth(idx).selectOption(ampm);
   },
   /** Fills the "When is your event?" step with a valid future slot */
   async fillWhen(page, { daysAhead = 60, guests = 25 } = {}) {
@@ -107,7 +122,7 @@ const wizard = {
     await this.typeTime(page, 0, '10:00', 'am');
     await this.pickDate(page, 1, d);
     await this.typeTime(page, 1, '04:00', 'pm');
-    await page.getByPlaceholder('Enter number of guests').fill(String(guests));
+    await page.getByPlaceholder(ui('Enter number of guests')).fill(String(guests));
     return d;
   },
   /** Walks to the final screen ("Save for later" + "Request for quotation now"). Never clicks RFQ. */
@@ -115,27 +130,28 @@ const wizard = {
     await this.start(page);
     await this.fillWhen(page);
     await this.forward(page).click();
-    await expect(page.getByText('Do you have a preferred location?')).toBeVisible();
-    await page.getByLabel('Near me').check({ force: true });
+    await expect(page.getByText(ui('Do you have a preferred location?'))).toBeVisible();
+    await page.getByLabel(ui('Near me')).check({ force: true });
     await this.forward(page).click();
-    await expect(page.getByText('What would you need for your event?')).toBeVisible();
-    await page.getByRole('button', { name: category, exact: true }).click();
+    await expect(page.getByText(ui('What would you need for your event?'))).toBeVisible();
+    await page.getByRole('button', { name: ui(category, true) }).click();
     await this.forward(page).click();
-    await expect(page.getByRole('heading', { name: 'Curated vendors perfect for your occasion' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: ui('Curated vendors perfect for your occasion') })).toBeVisible({ timeout: 30_000 });
     await page.locator('.card').first().click();
     await this.forward(page).click();
-    await expect(page.getByRole('button', { name: 'Request for quotation now' })).toBeVisible();
+    await expect(page.getByRole('button', { name: ui('Request for quotation now') })).toBeVisible();
   },
 };
 
 // ── RSVP editor (Create — Invite — Selection — Summary — Complete) ──────────
 const rsvp = {
-  continue: page => page.getByRole('button', { name: 'Continue', exact: true }),
+  continue: page => page.getByRole('button', { name: ui('Continue', true) }),
   async step(page, urlPart) { await expect(page).toHaveURL(new RegExp(urlPart), { timeout: 45_000 }); },
   /** Opens "Edit RSVP" for the first ongoing event. The loading screen can take ~10 s. */
   async openEditor(page) {
     await open(page, '/eo/rsvp');
-    await page.getByRole('button', { name: 'Edit RSVP' }).first().click();
+    await needs(page.getByRole('button', { name: ui('Edit RSVP') }), 'no ongoing event with an RSVP on the test EO');
+    await page.getByRole('button', { name: ui('Edit RSVP') }).first().click();
     await this.step(page, 'rsvp/event-name');
     await expect(page.getByRole('heading', { name: /review your RSVP details/i })).toBeVisible();
     await expect(page.locator('input[name=eventName]')).not.toHaveValue('', { timeout: 20_000 });
@@ -143,7 +159,7 @@ const rsvp = {
   async toLocation(page) {
     await this.openEditor(page);
     await this.next(page, 'rsvp/event-timing');
-    await expect(page.getByPlaceholder('HH:MM').first()).not.toHaveValue('', { timeout: 20_000 });
+    await expect(page.getByPlaceholder(ui('HH:MM')).first()).not.toHaveValue('', { timeout: 20_000 });
     await this.next(page, 'rsvp/event-location');
   },
   /** Click Continue and wait for the next step; retries once if the SPA swallowed the first click */
@@ -190,13 +206,13 @@ const CREATE_EVENT = /^\+?\s*Create (new )?event$/i;
  *  skip with a clear reason instead of failing (a missing quotation is a test-data gap, not a product bug). */
 async function skipIfNoSubmittedQuotation(page) {
   const { test } = require('@playwright/test');
-  await page.getByRole('heading', { name: 'Event Enquiries' }).first().waitFor({ timeout: 15_000 }).catch(() => {});
+  await page.getByRole('heading', { name: ui('Event Enquiries') }).first().waitFor({ timeout: 15_000 }).catch(() => {});
   const submitted = await page.locator('table td').filter({ hasText: /^\s*Submitted\s*$/, visible: true }).count();
   test.skip(submitted === 0, 'Test data: no quotation in "Submitted" state on eo1 (all expired). Needs a fresh RFQ answered by the test vendor.');
 }
 
 module.exports = {
-  CREATE_EVENT, skipIfNoSubmittedQuotation,
+  ui, needs, CREATE_EVENT, skipIfNoSubmittedQuotation,
   EO_STATE, VENDOR_STATE, NO_STATE, EO_PAGES, VENDOR_PAGES, FLOW_PAGES,
-  open, heading, toast, expectToast, eventSection, expandBlock, wizard, rsvp, tickTerms, bodyText, qualityScan,
+  open, heading, toast, expectToast, eventSection, expandBlock, pastEventWithRating, wizard, rsvp, tickTerms, bodyText, qualityScan,
 };

@@ -47,13 +47,15 @@ The script no longer re-saves the tracker itself, because openpyxl drops the tra
 
 | Result | Meaning |
 |---|---|
-| Pass / Fail | As usual |
-| Known Bug | The linked bug is still there (expected failure) |
+| Pass | As usual |
+| Fail | Something did not work. If the error starts with **[Element not found: check for a wording or layout change first]**, look at the screen before logging a bug: it is usually a staging release that renamed or moved something |
+| Known Bug | An **open** Bug Log bug is still there (expected failure). Only bugs that are Open or In Progress in the Bug Log can show this |
 | **Fixed? Re-test** | A test that expected a bug has passed. The bug looks fixed, so re-test it by hand and close it |
 | Manual | A person needs to do this one |
 | Pass (flaky) | Passed only on the retry |
+| Skipped | Not run. A note starting **Test data:** means staging had no data for the check (for example no invoice or no expired RFQ). That is not a bug: refresh the test data |
 
-`scripts/build_catalogue.py` builds **HatchEvent_UAT_Test_Catalogue.xlsx**, which has five sheets: Summary, Test Catalogue (steps, depth, bugs and latest result), Bug Coverage and New Findings.
+`scripts/build_catalogue.py` builds **HatchEvent_UAT_Test_Catalogue.xlsx**, which has four sheets: Read Me, Summary, Test Catalogue (steps, depth, bugs and latest result) and Bug Coverage.
 
 ## Run it
 
@@ -61,7 +63,8 @@ The script no longer re-saves the tracker itself, because openpyxl drops the tra
 npm install && npx playwright install chromium
 cp .env.example .env        # fill in the staging test accounts
 npm test                    # everything (~45 min)
-npm run test:eo             # one suite; also test:vendor, test:rfq, test:svc, test:access, test:validation, test:bugs, test:health, test:writes
+npm run test:eo             # one suite; also test:vendor, test:rfq, test:svc, test:access, test:validation, test:health, test:writes
+npm run lint                # check the tests follow the rules below (also runs before every GitHub run)
 npm run test:report         # open the HTML report
 npm run catalogue           # build the Excel catalogue from the last run
 ```
@@ -72,4 +75,15 @@ Repository secrets: `BASE_URL`, `EO_EMAIL`, `EO_PASSWORD`, `VENDOR_EMAIL`, `VEND
 ## When the portal changes
 
 Page knowledge lives in `helpers/portal.js`: routes, headings, the Wizard and RSVP step helpers. A UI rename usually needs a one-line change there.
-When a bug is fixed and its `Known Bug` test flips to **Fixed? Re-test**, remove its `test.fail(...)` line. From then on it guards against the bug coming back.
+Known renames go in `RENAMES` in `helpers/robust.js`, so old and new wording both match.
+
+## Rules that keep non-bugs out of the results
+
+`npm run lint` (`scripts/lint_tests.js`) checks these before every run and stops the run if one is broken.
+
+1. **Match wording loosely.** Every selector uses `ui('Button text')` instead of a plain string. It ignores case, spacing, icons, filler words such as "new" or "your", "&" vs "and", British vs American spelling, and the renames listed in `helpers/robust.js`.
+2. **Missing data is not a bug.** A check that needs staging data (an invoice, an RFQ, an ongoing event) starts with `needs(locator, 'what is missing')`. When the data is not there, the test is skipped with "Test data: ...", not failed.
+3. **Only Bug Log bugs.** Link a test to a bug only with a `BUG-xx` ID from the Bug Log. `helpers/bug-status.json` holds each bug's status. Links to Confirmed Intended bugs, NEW-xx or Q-xx are refused.
+4. **Expected failures only for open bugs.** Use `knownBug('BUG-xx')`, never `test.fail()`. It expects a failure only while the bug is Open or In Progress; once the Bug Log says Fixed, the test becomes a normal check on its own.
+5. **Keep `helpers/bug-status.json` in step with the Bug Log.** When a bug's status changes in the tracker, change it here too.
+6. **Triage before logging.** A failed test is a product bug only after a person has looked at it. Sort each failure into Product bug, Test needs update, Test data or Not a bug. Only product bugs go to the Bug Log.

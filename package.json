@@ -12,6 +12,7 @@
     "test:validation":  "playwright test tests/01-validation.spec.js",
     "test:health":      "playwright test tests/03-page-health.spec.js",
     "test:writes":      "playwright test tests/04-write-flows.spec.js",
+    "lint":             "node scripts/lint_tests.js",
     "test:report":      "playwright show-report results/html-report",
     "catalogue":        "python3 scripts/build_catalogue.py results/results.json"
   },

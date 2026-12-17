@@ -8,28 +8,32 @@ const NO_STATE = { cookies: [], origins: [] };
 
 // Sidebar label → route → heading the page must show
 const EO_PAGES = [
-  { label: 'Dashboard',        path: '/eo',              heading: /^Hi /,               },
-  { label: 'Event enquiries',  path: '/eo/enquiries',    heading: 'Event Enquiries'     },
-  { label: 'Event services',   path: '/eo/services',     heading: 'Event Services'      },
-  { label: 'Event guest list', path: '/eo/guest-list',   heading: 'Guest List'          },
-  { label: 'Address book',     path: '/eo/address-book', heading: 'Address Book'        },
-  { label: 'RSVPs',            path: '/eo/rsvp',         heading: 'RSVPs'               },
-  { label: 'Billing',          path: '/eo/billing',      heading: /^(Billing|Invoices)$/ }, // renamed Invoices → Billing (Dec 2026)
-  { label: 'Profile',          path: '/eo/profile',      heading: 'Profile'             },
-  { label: 'Settings',         path: '/eo/settings',     heading: 'Settings'            },
+  { hlt: '01', label: 'Dashboard',        path: '/eo',              heading: /^Hi /,               },
+  { hlt: '02', label: 'Event enquiries',  path: '/eo/enquiries',    heading: 'Event Enquiries'     },
+  { hlt: '03', label: 'Event services',   path: '/eo/services',     heading: 'Event Services'      },
+  { hlt: '04', label: 'Event guest list', path: '/eo/guest-list',   heading: 'Guest List'          },
+  { hlt: '05', label: 'Address book',     path: '/eo/address-book', heading: 'Address Book'        },
+  { hlt: '06', label: 'RSVPs',            path: '/eo/rsvp',         heading: 'RSVPs'               },
+  { hlt: '07', label: 'Billing',          path: '/eo/billing',      heading: /^(Billing|Invoices)$/ }, // renamed Invoices → Billing (Dec 2026)
+  { hlt: '08', label: 'Profile',          path: '/eo/profile',      heading: 'Profile'             },
+  { hlt: '09', label: 'Settings',         path: '/eo/settings',     heading: 'Settings'            },
 ];
+// `hlt` is the page-health test number (HLT-TC-xx). It is fixed per page so tracker history stays
+// attached to the same page when the sidebar changes. Give a new page the next free number.
 const VENDOR_PAGES = [
-  { label: 'Dashboard',          path: '/vendor/dashboard',       heading: /^Hi /                   },
-  { label: 'Listing',            path: '/vendor/listing',         heading: 'Listing'                },
-  { label: 'RFQs',               path: '/vendor/rfqs',            heading: 'Request for quotations' },
-  { label: 'Membership',         path: '/vendor/member-ship',     heading: 'Membership'             },
-  { label: 'Credits and points', path: '/vendor/credit-points',   heading: 'Credits and points'     },
-  { label: 'Sponsored links',    path: '/vendor/sponsored-links', heading: 'Sponsored Links'        },
-  { label: 'EDMs',               path: '/vendor/edms',            heading: 'EDMs'                   },
-  { label: 'Invoices',           path: '/vendor/invoice',         heading: 'Invoices'               },
-  { label: 'Profile',            path: '/vendor/profile',         heading: 'Profile'                },
-  { label: 'Team',               path: '/vendor/team',            heading: 'Team members'           },
-  { label: 'Settings',           path: '/vendor/settings',        heading: 'Settings'               },
+  { hlt: '20', label: 'Dashboard',          path: '/vendor/dashboard',             heading: /^Hi /                   },
+  { hlt: '21', label: 'Listing',            path: '/vendor/listing',               heading: 'Listing'                },
+  { hlt: '22', label: 'RFQs',               path: '/vendor/rfqs',                  heading: 'Request for quotations' },
+  { hlt: '23', label: 'Membership',         path: '/vendor/member-ship',           heading: 'Membership'             },
+  // "Credits and points" became two links, Credits and Points (staging, 16 Dec 2026)
+  { hlt: '24', label: 'Credits',            path: '/vendor/credit-points/credits', heading: 'Credits'                },
+  { hlt: '35', label: 'Points',             path: '/vendor/credit-points/points',  heading: 'Points'                 },
+  { hlt: '25', label: 'Sponsored links',    path: '/vendor/sponsored-links',       heading: 'Sponsored Links'        },
+  { hlt: '26', label: 'EDMs',               path: '/vendor/edms',                  heading: 'EDMs'                   },
+  { hlt: '27', label: 'Invoices',           path: '/vendor/invoice',               heading: 'Invoices'               },
+  { hlt: '28', label: 'Profile',            path: '/vendor/profile',               heading: 'Profile'                },
+  { hlt: '29', label: 'Team',               path: '/vendor/team',                  heading: 'Team members'           },
+  { hlt: '30', label: 'Settings',           path: '/vendor/settings',              heading: 'Settings'               },
 ];
 // Purchase / flow pages that live outside the sidebar
 const FLOW_PAGES = {
@@ -86,6 +90,14 @@ async function pastEventWithRating(page, max = 8) {
     if (await card.getByRole('button', { name: /Rate \d out of 5/i }).count()) return card;
   }
   test.skip(true, 'Test data: no past event with a rateable vendor quotation on the test EO');
+}
+
+/** The "Past RFQs" part of the vendor RFQs page (Past leads after the rename). The page also lists
+ *  current RFQs with live Reject / Submit buttons, so checks on expired RFQs must look only here. */
+function pastRfqs(page) {
+  const past = page.getByRole('heading', { name: ui('Past RFQs', true) });
+  const current = page.getByRole('heading', { name: ui('Current RFQs', true) });
+  return page.locator('section, div').filter({ has: past }).filter({ has: page.getByText(/Expiry reason/) }).filter({ hasNot: current }).last();
 }
 
 // ── Event-creation Wizard ────────────────────────────────────────────────
@@ -214,5 +226,5 @@ async function skipIfNoSubmittedQuotation(page) {
 module.exports = {
   ui, needs, CREATE_EVENT, skipIfNoSubmittedQuotation,
   EO_STATE, VENDOR_STATE, NO_STATE, EO_PAGES, VENDOR_PAGES, FLOW_PAGES,
-  open, heading, toast, expectToast, eventSection, expandBlock, pastEventWithRating, wizard, rsvp, tickTerms, bodyText, qualityScan,
+  open, heading, toast, expectToast, eventSection, pastRfqs, expandBlock, pastEventWithRating, wizard, rsvp, tickTerms, bodyText, qualityScan,
 };

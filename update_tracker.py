@@ -34,9 +34,9 @@ RUNS_BOOK = "HatchEvent_Playwright_Runs.xlsx"
 TESTER = os.environ.get("TESTER_NAME", "Laurent Misso")
 SHEET = "Playwright Runs"
 
-ID_RE = re.compile(r"^((?:EO|VD|RFQ|SVC|AC|NEG|HLT|WR)-TC-\d+[a-z]?|REG-BUG-\d+[a-z]?|NEW-\d+[a-z]?)")
+ID_RE = re.compile(r"^((?:EO|VD|RFQ|SVC|AC|NEG|HLT|WR|PAY)-TC-\d+[a-z]?|REG-BUG-\d+[a-z]?|NEW-\d+[a-z]?)")
 JOURNEY = {"EO": "EO Journey", "VD": "Vendor Registration", "RFQ": "RFQ Process", "SVC": "Event Service & RSVP",
-           "AC": "Access Control", "NEG": "Validation", "HLT": "Page Health", "WR": "Write Flows (UAT-AUTO)",
+           "AC": "Access Control", "NEG": "Validation", "HLT": "Page Health", "WR": "Write Flows (UAT-AUTO)", "PAY": "Payments (Stripe test)",
            "REG": "Bug Regression", "NEW": "New Findings"}
 
 HEADERS = [("A", "Run Date", 12), ("B", "Tester", 18), ("C", "Journey", 22), ("D", "TC ID", 13), ("E", "Scenario", 55),

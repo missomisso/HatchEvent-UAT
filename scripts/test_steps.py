@@ -98,7 +98,6 @@ S["EO-TC-16"] = (EO, ["Go to Event enquiries", "Find a submitted quotation"], "A
 S["EO-TC-17"] = ("A disposable RFQ with a submitted quotation", ["Reject the quotation and give a reason"], "MANUAL — status becomes Rejected and the vendor is told")
 S["EO-TC-18"] = (EO, ["Go to Event services → HatchEvent Services", "Select Vendor Evaluation Services, click Continue", "Tick \"I confirm that I have read…\"", STOP_PAY],
                  "Summary shows $100; \"Secure checkout at STRIPE\" is disabled before ticking and enabled after")
-S["EO-TC-19"] = ("Stripe test mode", ["Pay with test card 4000 0000 0000 0002"], "MANUAL — a clear \"card declined\" message, no order created")
 S["EO-TC-20"] = (EO, ["Go to Billing", "Click \"View invoice PDF\" on the first row"], "A .pdf downloads with a real name (not \"stream\") and opens as a PDF (BUG-29)")
 S["EO-TC-21"] = (EO, RSVP_OPEN + ["Continue through: event name → time → location → additional guests → event URL",
                                   "On the background step pick \"Birthday Party RSVP\" and Continue", "Stop on \"Let's create your RSVP\" (do not click Preview)"],
@@ -159,9 +158,6 @@ S["RFQ-TC-08"] = (EO, ["Go to Event enquiries"], "\"Acknowledge\" is enabled on 
 S["RFQ-TC-09"] = (EO, ["Reject a quotation with a reason"], "MANUAL")
 S["RFQ-TC-10"] = (EO, ["Go to Event enquiries"], "No error text, stack trace or server error appears (BUG-18)")
 S["RFQ-TC-11"] = (EO, ["Look for a PDF button under Quote price"], "MANUAL — no PDF button on today's layout (BUG-19)")
-S["RFQ-TC-12"] = ("Accepted quotation", ["Pay the deposit"], "MANUAL — Stripe test mode")
-S["RFQ-TC-13"] = ("Accepted quotation", ["Pay by card 4242 4242 4242 4242"], "MANUAL — payment succeeds, status updates")
-S["RFQ-TC-14"] = ("Accepted quotation", ["Pay by FPX bank transfer"], "MANUAL")
 S["RFQ-TC-15"] = (EO, ["Go to Billing", "Compare \"Total invoices\" and \"Total amount\" with the rows in the list"],
                   "The numbers match")
 S["RFQ-TC-16"] = (VD, ["Go to RFQs", "Click the Expired filter"], "Expired RFQs show \"Expiry reason\" and no Submit, Purchase or Reject (BUG-31/40)")
@@ -199,11 +195,12 @@ for i, (label, path) in enumerate([("Dashboard", "/eo"), ("Event enquiries", "/e
 for i, path in enumerate(["/eo/favourite-vendor", "/events/create/ai", "/events/create/wizard", "/eo/settings/change-password"], 10):
     S[f"HLT-TC-{i:02d}"] = (EO, [f"Page: {path}"] + HEALTH, HEXP)
 for i, (label, path) in enumerate([("Dashboard", "/vendor/dashboard"), ("Listing", "/vendor/listing"), ("RFQs", "/vendor/rfqs"), ("Membership", "/vendor/member-ship"),
-                                   ("Credits and points", "/vendor/credit-points"), ("Sponsored links", "/vendor/sponsored-links"), ("EDMs", "/vendor/edms"),
+                                   ("Credits", "/vendor/credit-points/credits"), ("Sponsored links", "/vendor/sponsored-links"), ("EDMs", "/vendor/edms"),
                                    ("Invoices", "/vendor/invoice"), ("Profile", "/vendor/profile"), ("Team", "/vendor/team"), ("Settings", "/vendor/settings")], 20):
     S[f"HLT-TC-{i:02d}"] = (VD, [f"Page: {label} ({path})"] + HEALTH, HEXP)
 for i, path in enumerate(["/vendor/membership", "/vendor/credits", "/vendor/edm", "/vendor/listing/create"], 31):
     S[f"HLT-TC-{i:02d}"] = (VD, [f"Page: {path}"] + HEALTH, HEXP)
+S["HLT-TC-35"] = (VD, ["Page: Points (/vendor/credit-points/points)"] + HEALTH, HEXP)
 
 # ── Write flows (UAT-AUTO data) ──────────────────────────────────────────────
 S["WR-TC-01"] = (EO, ["Address book → Create Contact", "First UAT-AUTO, Last Contact, email uat-auto+<time>@example.com, phone 88880000 → Create",
@@ -217,3 +214,19 @@ S["WR-TC-03"] = (EO + " (only when WRITE_FLOWS=rsvp)", RSVP_OPEN + ["Continue to
                  "Preview shows RSVP Now / Decline; the Invite step offers Add a single contact, Import contacts, Add via the app, plus the Legal Disclaimer")
 S["WR-TC-04"] = (EO + " (only when WRITE_FLOWS=rsvp)", ["Do WR-TC-03 to the Invite step", "Read the button wording"],
                  "Should say \"Event guest list\" like the sidebar. TODAY: \"Guest List Management dashboard\" (BUG-55)")
+
+# ── Stripe TEST payments (tests/05-payments.spec.js, Mondays and on demand) ───
+SVC_BUY = ["Event services → HatchEvent Services → Vendor Evaluation Services ($100) → Continue", "Tick the Terms & Conditions", "Click Secure checkout at STRIPE (check the address has cs_test_)"]
+S["EO-TC-19"] = (EO + ", Stripe test mode", SVC_BUY + ["Pay with test card 4000 0000 0000 0002, expiry 12/34, CVC 123"],
+                 "Stripe shows a card declined message; no new invoice in Billing")
+S["RFQ-TC-12"] = (EO, ["None: no deposit is paid through the portal in the lead model"], "MANUAL: EO and vendor settle directly; outcomes are not tracked (14 Dec 2026)")
+S["RFQ-TC-13"] = (EO + ", Stripe test mode", SVC_BUY + ["Pay with test card 4242 4242 4242 4242, expiry 12/34, CVC 123", "Open Billing"],
+                  "Back on the portal with a success message; Total invoices goes up by one; Purchase Confirmed email (EO7-05) and admin Services Purchased email are sent")
+S["RFQ-TC-14"] = (EO + ", Stripe test mode", SVC_BUY + ["Choose a bank method (FPX or PayNow) if offered", "Click Authorize test payment"],
+                  "Back on the portal with a success message. If the checkout offers card only, the test is skipped as test data")
+S["PAY-TC-01"] = (VD + ", Stripe test mode", ["Open /vendor/credits → Package A → Continue", "Tick the Terms & Conditions → Payment via Stripe", "Pay with test card 4242 4242 4242 4242"],
+                  "Back on the portal with a success message; credit balance goes up; vendor and admin Credits Purchased emails (VRFQ-6) are sent")
+S["PAY-TC-02"] = (EO + ", Stripe test mode (PAYMENTS=all)", ["RSVPs → Purchase Package on an event without one → Bronze Package → Continue", "Tick the Terms & Conditions → Secure checkout at STRIPE", "Pay with test card 4242 4242 4242 4242"],
+                  "Back on the portal with a success message; Package Purchased email (EO8-05) is sent")
+S["PAY-TC-03"] = (EO + ", Stripe test mode", SVC_BUY + ["Pay with test card 4000 0025 0000 3155", "Click Complete on the test authentication window"],
+                  "The payment completes and you are back on the portal with a success message")

@@ -1,7 +1,7 @@
 // tests/vendor-registration.spec.js — Level 2 · Vendor journey (VD-TC-01 … 26)
 const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, bodyText, tickTerms, wizard, VENDOR_PAGES, VENDOR_STATE, EO_STATE, NO_STATE } = require('../helpers/portal');
+const { open, heading, bodyText, tickTerms, wizard, pastRfqs, VENDOR_PAGES, VENDOR_STATE, EO_STATE, NO_STATE } = require('../helpers/portal');
 
 async function linkOk(request, url) {
   const r = await request.get(url, { maxRedirects: 5, failOnStatusCode: false });
@@ -120,10 +120,11 @@ test.describe('VD-TC-05–26 · Signed-in vendor', () => {
     await open(page, '/vendor/rfqs');
     await page.getByRole('button', { name: ui('Expired', true) }).click();
     await needs(page.getByText(/Status\s*Expired/), 'no expired RFQ on the test vendor');
-    await expect(page.getByText(/Expiry reason/).first()).toBeVisible();
-    const past = page.getByRole('heading', { name: ui('Past RFQs') }).locator('xpath=ancestor::section[1] | ancestor::div[.//h2][2]').first();
+    // Only the Past RFQs part: current RFQs above it rightly keep their Reject / Submit buttons.
+    const past = pastRfqs(page);
+    await expect(past.getByText(/Expiry reason/).first()).toBeVisible();
     for (const b of ['Submit', 'Purchase', 'Reject', 'Accept']) {
-      await expect(page.getByRole('button', { name: ui(b, true) }), `${b} on expired RFQ`).toHaveCount(0);
+      await expect(past.getByRole('button', { name: ui(b, true) }), `${b} on expired RFQ`).toHaveCount(0);
     }
   });
 

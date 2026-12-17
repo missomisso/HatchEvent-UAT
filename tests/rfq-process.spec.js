@@ -1,7 +1,7 @@
 // tests/rfq-process.spec.js — Level 3 · RFQ process (RFQ-TC-01 … 18)
 const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, heading, bodyText, wizard, expectToast, EO_STATE, VENDOR_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
+const { open, heading, bodyText, wizard, expectToast, pastRfqs, EO_STATE, VENDOR_STATE, CREATE_EVENT, skipIfNoSubmittedQuotation } = require('../helpers/portal');
 
 test.describe('RFQ · EO side', () => {
   test.use({ storageState: EO_STATE });
@@ -53,9 +53,8 @@ test.describe('RFQ · EO side', () => {
     test.skip(await pdf.count() === 0, 'No PDF control on enquiries');
   });
 
-  for (const [id, name, bug] of [['12', 'EO pays the deposit', null], ['13', 'Card payment end-to-end', null], ['14', 'FPX bank-transfer payment', null]]) {
-    test(`RFQ-TC-${id} · ${name}`, meta('Manual', bug, 'Real payment — Stripe test mode by a person'), async () => { test.skip(true, 'Manual — payment'); });
-  }
+  test('RFQ-TC-12 · EO pays the deposit', meta('Manual', null, 'No deposit is paid through the portal in the lead model: EO and vendor settle directly and the outcome is not tracked (14 Dec 2026)'), async () => { test.skip(true, 'Manual: no deposit step in the portal'); });
+  // RFQ-TC-13 (card payment) and RFQ-TC-14 (bank method) now run in tests/05-payments.spec.js with Stripe TEST payments.
 
   test('RFQ-TC-15 · Billing summary (count & total amount) matches the invoice list', meta('Full'), async ({ page }) => {
     await open(page, '/eo/billing');
@@ -96,9 +95,9 @@ test.describe('RFQ · Vendor side', () => {
     await open(page, '/vendor/rfqs');
     await page.getByRole('button', { name: ui('Expired', true) }).click();
     await needs(page.getByText(/Status\s*Expired/), 'no expired RFQ on the test vendor');
-    const t = await bodyText(page);
-    expect(t).toMatch(/Status Expired/);
-    expect(t).toMatch(/Expiry reason/);
-    await expect(page.getByRole('button', { name: /^(Submit|Purchase|Reject)$/ })).toHaveCount(0);
+    // Only the Past RFQs part: current RFQs above it rightly keep their Reject / Submit buttons.
+    const past = pastRfqs(page);
+    await expect(past.getByText(/Expiry reason/).first()).toBeVisible();
+    await expect(past.getByRole('button', { name: /^(Submit|Purchase|Reject|Accept)$/i })).toHaveCount(0);
   });
 });

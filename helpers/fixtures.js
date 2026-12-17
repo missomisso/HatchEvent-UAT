@@ -4,9 +4,11 @@
 //
 // 1. WRITE GUARD — every non-GET call to the portal API is BLOCKED unless it is on
 //    the allow-list below (or a test opts in with test.use({ allowWrites: [...] })).
-//    Stripe checkout pages are always blocked. This is what guarantees the suite can
-//    never pay, send an RFQ, accept/acknowledge a quotation, start an RSVP campaign or
-//    send an invitation — even if the UI changes underneath a selector.
+//    Stripe checkout pages are blocked unless a test asks for the `payments` scope (only the
+//    opt-in payment tests do, and helpers/stripe.js then refuses any checkout that is not in
+//    Stripe TEST mode). This is what guarantees the suite can never send an RFQ, accept or
+//    acknowledge a quotation, start an RSVP campaign or send an invitation, even if the UI
+//    changes underneath a selector.
 //
 // 2. HEALTH MONITOR — records console errors, uncaught page errors, API 5xx and
 //    blocked writes, and attaches them to the report as annotations.
@@ -24,9 +26,14 @@ const WRITE_SCOPES = {
   eventTitle: [/\/api\/proxy\/events\/\d+\/title$/],                // rename UAT-AUTO draft
   draft:      [/\/api\/proxy\/events$/],                            // Save for later (status: draft only, checked below)
   rsvpDesign: [/\/api\/proxy\/rsvp\/projects$/],                    // save RSVP design (no sending)
+  // Stripe TEST-mode purchases (tests/05-payments.spec.js only). Lets the portal create the checkout
+  // session and record the order. RFQs, quotations, campaigns, invites and sends stay blocked.
+  payments:   [/checkout/i, /payment/i, /stripe/i, /purchase/i, /order/i, /credit/i, /package/i, /service/i, /subscription/i, /invoice/i],
 };
 
 const NEVER = [/stripe\.com/, /checkout/i, /\/payment/i, /quotation/i, /rfq/i, /campaign/i, /invite/i, /acknowledge/i, /send/i];
+// Still blocked when the payments scope is on.
+const NEVER_EVEN_WITH_PAYMENTS = [/quotation/i, /rfq/i, /campaign/i, /invite/i, /acknowledge/i, /send/i];
 
 const test = base.test.extend({
   allowWrites: [[], { option: true }],   // e.g. test.use({ allowWrites: ['contacts'] })
@@ -45,14 +52,16 @@ const test = base.test.extend({
     page.on('pageerror', e => h.pageErrors.push(String(e.message).slice(0, 250)));
     page.on('response', r => { if (r.status() >= 500) h.serverErrors.push(`${r.status()} ${r.request().method()} ${r.url().split('?')[0]}`); });
 
-    await page.context().route(/checkout\.stripe\.com|js\.stripe\.com\/v3\/checkout/, route => {
+    const payments = allowWrites.includes('payments');
+    if (!payments) await page.context().route(/checkout\.stripe\.com|js\.stripe\.com\/v3\/checkout/, route => {
       h.blocked.push('STRIPE ' + route.request().url()); return route.abort();
     });
     await page.context().route(/\/api\/proxy\/|api\.staging\.hatchevent\.com\/api/, route => {
       const req = route.request(); const url = req.url(); const method = req.method();
       if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return route.continue();
       const isAllowed = allowed.some(re => re.test(url));
-      const isNever = NEVER.some(re => re.test(url.replace(/^https?:\/\/[^/]+/, ''))) && !ALWAYS_ALLOWED.some(re => re.test(url));
+      const never = payments ? NEVER_EVEN_WITH_PAYMENTS : NEVER;
+      const isNever = never.some(re => re.test(url.replace(/^https?:\/\/[^/]+/, ''))) && !ALWAYS_ALLOWED.some(re => re.test(url));
       let ok = isAllowed && !isNever;
       // Draft scope: only allow event creation if the body says status=draft
       if (ok && /\/api\/proxy\/events$/.test(url.split('?')[0])) ok = /"status"\s*:\s*"draft"/.test(req.postData() || '');

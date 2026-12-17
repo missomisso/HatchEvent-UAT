@@ -18,6 +18,12 @@ const FILLER = new Set(['new', 'your', 'the', 'a', 'an', 'my', 'all']);
 const RENAMES = [
   ['Invoices', 'Billing'],                                  // EO sidebar page, Dec 2026
   ['Send vendor summary email', 'Email vendor summary'],    // EO enquiries, Dec 2026
+  // Vendor side: "RFQ" becomes "Lead" (decided 14 Dec 2026; emails done, portal rename pending at iFoundries).
+  // Both wordings match until the portal changes, so the rename does not fail the suite.
+  ['RFQs', 'Leads'],                                        // vendor sidebar link
+  ['Request for quotations', 'Leads'],                      // vendor RFQs page heading
+  ['Current RFQs', 'Current leads'],
+  ['Past RFQs', 'Past leads'],
 ];
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

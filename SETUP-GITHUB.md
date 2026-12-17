@@ -1,143 +1,72 @@
-# GitHub Actions Setup — HatchEvent UAT
+# GitHub setup: HatchEvent UAT
 
-**Repository:** https://github.com/missomisso/HatchEvent-UAT
-**Owner:** Laurent Misso (`missomisso`)
-**Tracker included:** `HatchEvent_UAT_Tracker_31102026.xlsx` (dated 2026-11-05)
-**Schedule:** Monday–Friday 03:00 Singapore time
-**Runner:** GitHub-hosted Ubuntu (Node 20, Python 3.11, Chromium)
+**Repository:** https://github.com/missomisso/HatchEvent-UAT (owner: Laurent Misso, `missomisso`)
+**Runner:** GitHub-hosted Ubuntu with Node 20, Python 3.11 and Chromium
+**Schedule:** Monday to Friday at 03:00 Singapore time. The Monday run also makes Stripe test payments.
 
-One-time setup. After step 4 it runs itself.
+The suite is already set up. Use this page to change secrets, run it by hand, change the schedule or fix a broken run.
 
----
+## Secrets
 
-## Step 1 — Push everything to your repo (one command block)
+Settings > Secrets and variables > Actions: https://github.com/missomisso/HatchEvent-UAT/settings/secrets/actions
 
-Open Terminal, go to the extracted `playwright-uat/` folder, then run:
+| Secret | Value | Needed |
+|---|---|---|
+| `BASE_URL` | `https://portal.staging.hatchevent.com` | Yes |
+| `EO_EMAIL`, `EO_PASSWORD` | Staging Event Organiser test account | Yes |
+| `VENDOR_EMAIL`, `VENDOR_PASSWORD` | Staging vendor test account | Yes |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Staging admin account | Optional: lets the payment tests check the email log (see [PAYMENTS.md](PAYMENTS.md)) |
 
-```bash
-cd ~/Downloads/playwright-uat                 # adjust path if needed
+GitHub never shows a saved secret again; you can only overwrite it. Secrets never appear in the logs.
 
-git init
-git branch -M main
-git add .
-git commit -m "Initial Playwright UAT suite — 91 TCs across 4 journeys"
-git remote add origin https://github.com/missomisso/HatchEvent-UAT.git
-git push -u origin main
-```
+## Run it by hand
 
-**When prompted for a password**, paste a **Personal Access Token**, not your GitHub password:
-→ https://github.com/settings/tokens → **Generate new token (classic)** → tick **`repo`** → copy the token → paste it as the password
+1. Go to **Actions** > **HatchEvent UAT** (left side).
+2. Click **Run workflow** and choose:
+   - **Branch**: `main` feeds the tracker. Any other branch is a trial run: its results stay in the artifacts and are never committed.
+   - **Which tests to run**: `all`, one suite, or `payments`.
+   - **Stripe TEST payments**: `off`, `on`, or `all` (all also buys an RSVP package, which uses up one event).
+   - **RSVP design write**: `off` or `rsvp`.
+3. Click the green **Run workflow** button. A full run takes about 45 minutes.
 
-The tracker Excel file is already in the folder, so it ships with this first commit.
+On the run page you get:
 
----
+- the **summary** (counts, tests that need attention, anything red for two runs or more);
+- the **artifacts**: HTML report with screenshots, video and trace of each failure, `HatchEvent_Playwright_Runs.xlsx` and `HatchEvent_UAT_Test_Catalogue.xlsx`.
 
-## Step 2 — Add your staging credentials as GitHub Secrets
+## Email when a run fails
 
-Click here: **https://github.com/missomisso/HatchEvent-UAT/settings/secrets/actions**
+https://github.com/settings/notifications > **Actions** > tick **Email** and choose **Only failed workflows**.
 
-Click **"New repository secret"** for each row below:
+## Change the schedule
 
-| Secret Name       | Value                                             | Required |
-|-------------------|---------------------------------------------------|----------|
-| `BASE_URL`        | `https://portal.staging.hatchevent.com`           | ✅ |
-| `EO_EMAIL`        | *your staging EO account email*                   | ✅ |
-| `EO_PASSWORD`     | *your staging EO account password*                | ✅ |
-| `VENDOR_EMAIL`    | *your staging Vendor account email*               | ✅ |
-| `VENDOR_PASSWORD` | *your staging Vendor account password*            | ✅ |
-| `ADMIN_URL`       | `https://portal.hatchevent.com/admin`             | optional |
-| `ADMIN_EMAIL`     | *your admin email*                                | optional |
-| `ADMIN_PASSWORD`  | *your admin password*                             | optional |
-
-> Secrets are encrypted at rest. GitHub cannot show them to you after saving — only overwrite.
-> They are never printed in logs even if a test prints env vars.
-
----
-
-## Step 3 — Enable Actions
-
-→ **https://github.com/missomisso/HatchEvent-UAT/actions**
-
-If GitHub shows a banner: click **"I understand my workflows, go ahead and enable them"**.
-
----
-
-## Step 4 — Run it the first time
-
-1. On the Actions tab → click **HatchEvent UAT** (left sidebar)
-2. Click the **Run workflow** dropdown (top right)
-3. Pick a journey (start with `eo` to test the plumbing — faster)
-4. Click the green **Run workflow** button
-
-Wait ~5–15 min. Then:
-
-- ✅ green tick = all tests passed · ❌ red X = at least one failure
-- Click into the run → scroll to **Artifacts** → download:
-  - **HatchEvent-UAT-Tracker-N.xlsx** — your tracker, now with a `Playwright Runs` sheet showing today's results
-  - **playwright-report-N** — zipped HTML report with screenshots of every failure
-
----
-
-## From then on — scheduled runs
-
-Set and forget. Every weekday at 03:00 SGT the workflow runs itself. Check the Actions tab each morning.
-
-**Get email on failure:** https://github.com/settings/notifications → scroll to **Actions** → tick **Email**, choose **"Only failed workflows"**.
-
----
-
-## Changing the schedule
-
-Edit `.github/workflows/uat.yml`, line:
+In `.github/workflows/uat.yml`:
 
 ```yaml
-- cron: '0 19 * * 0-4'   # UTC — Sun-Thu 19:00 = Mon-Fri 03:00 SGT
+- cron: '0 19 * * 0-4'   # UTC. Sunday to Thursday 19:00 UTC = Monday to Friday 03:00 Singapore
 ```
 
-Cron fields: `minute hour day-of-month month day-of-week`. GitHub cron is always UTC. Singapore = UTC+8.
+GitHub cron is always UTC, and Singapore is UTC+8. The fields are minute, hour, day of month, month, day of week. Examples:
 
-Examples:
-- Every day 03:00 SGT: `0 19 * * *`
-- Mondays only 09:00 SGT: `0 1 * * 1`
-- Every 6 hours: `0 */6 * * *`
+- Every day at 03:00 Singapore: `0 19 * * *`
+- Mondays only at 09:00 Singapore: `0 1 * * 1`
 
-Commit the change and push. The new schedule is picked up within a minute or two.
+The day that pays is set in the step **Decide whether this run makes Stripe TEST payments** (`date +%u` = 1 means Monday).
 
-**To disable the schedule entirely**, delete or comment out the whole `schedule:` block in `uat.yml`. The manual "Run workflow" button still works.
-
----
-
-## Updating the tracker version
-
-When iFoundries or you make changes to the tracker (new TCs, new columns, etc.):
-
-```bash
-# From the playwright-uat folder
-cp ~/Downloads/HatchEvent_UAT_Tracker_LATEST.xlsx .
-git add *.xlsx
-git commit -m "Update tracker"
-git push
-```
-
-The next workflow run picks it up automatically.
-
----
+To stop the schedule, remove the `schedule:` block. **Run workflow** still works.
 
 ## Troubleshooting
 
-| Symptom | Fix |
+| What you see | What to do |
 |---|---|
-| `remote: Support for password authentication was removed` | Use a Personal Access Token (step 1) |
-| Workflow runs but every test fails at login | Secrets are wrong — check `EO_EMAIL` and `EO_PASSWORD` in the secrets page |
-| "No tracker .xlsx found" warning | The `*.xlsx` wasn't committed — add it and push |
-| Workflow stopped running on schedule | GitHub disables scheduled workflows on repos with no activity for 60 days. Push any commit to reactivate. |
-| Playwright timeouts | Staging is slow or down — re-run the workflow |
-| Want Slack notifications | Ask Claude to add a Slack webhook step |
+| Many tests fail with **Not logged in** | A test account password changed or the account is locked. Update the secret, then re-run |
+| Several tests fail with **Element not found** at once | A staging release changed wording or layout. See "Fixing a test after a staging release" in [WRITING-TESTS.md](WRITING-TESTS.md) |
+| **STOPPED: not in Stripe TEST mode** | Staging checkout is on live keys. Stop and tell iFoundries. Do not re-run payments |
+| The schedule stopped running | GitHub pauses schedules on repositories with no activity for 60 days. Push any commit |
+| Timeouts everywhere | Staging is slow or down. Re-run later |
 
----
+## What it does not do
 
-## What this setup does NOT do (yet)
-
-- **Does not push the updated tracker back to SharePoint** — the updated file lives in the Actions artifacts. If you want SharePoint sync, we'd add a Microsoft Graph API step (needs an Azure AD app registration — ask when ready).
-- **Does not screenshot every passing test** — only failures get screenshots (standard Playwright behaviour, saves disk space).
-- **Does not test the mobile apps** (EO Mobile, Vendor Mobile sheets) — Playwright drives web browsers only. Mobile UAT stays manual, or needs Appium/Maestro.
+- It does not test the mobile apps. Playwright drives web browsers only, so the app sheets stay manual.
+- It does not write into the SharePoint tracker. The tracker reads `data/latest-results.csv` from this repository instead.
+- It does not keep screenshots of passing tests, only of failures.

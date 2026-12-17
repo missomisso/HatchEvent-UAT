@@ -195,9 +195,7 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await expect(pay).toBeEnabled();
   });
 
-  test('EO-TC-19 · Declined card is handled gracefully', meta('Manual', null, 'Needs Stripe test-mode card 4000 0000 0000 0002 — done by a person'), async () => {
-    test.skip(true, 'Manual — Stripe');
-  });
+  // EO-TC-19 (declined card) now runs in tests/05-payments.spec.js with a Stripe TEST card.
 
   test('EO-TC-20 · Invoice PDF downloads with a real filename (BUG-29)', meta('Full', 'BUG-29'), async ({ page }) => {
     await open(page, '/eo/billing');

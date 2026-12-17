@@ -4,6 +4,9 @@ try { require('dotenv').config(); } catch (e) { /* dotenv optional */ }
 
 module.exports = defineConfig({
   testDir: './tests',
+  // Stripe TEST payments run only on demand (PAYMENTS=on or all). Left out otherwise, so a normal
+  // run never replaces the last payment results in data/latest-results.csv with "Skipped".
+  testIgnore: process.env.PAYMENTS ? [] : [/05-payments\.spec\.js/],
   timeout: 60_000,
   expect: { timeout: 12_000 },
   workers: 1,                 // one shared staging account per role → run serially

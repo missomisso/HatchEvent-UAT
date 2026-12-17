@@ -39,12 +39,12 @@ function healthTest(id, role, p) {
 
 test.describe('HLT · EO pages', () => {
   test.use({ storageState: EO_STATE });
-  EO_PAGES.forEach((p, i) => healthTest(String(i + 1).padStart(2, '0'), 'EO', p));
+  EO_PAGES.forEach(p => healthTest(p.hlt, 'EO', p));
   FLOW_PAGES.eo.forEach((path, i) => healthTest(String(i + 10).padStart(2, '0'), 'EO', { path }));
 });
 
 test.describe('HLT · Vendor pages', () => {
   test.use({ storageState: VENDOR_STATE });
-  VENDOR_PAGES.forEach((p, i) => healthTest(String(i + 20).padStart(2, '0'), 'Vendor', p));
+  VENDOR_PAGES.forEach(p => healthTest(p.hlt, 'Vendor', p));
   FLOW_PAGES.vendor.forEach((path, i) => healthTest(String(i + 31).padStart(2, '0'), 'Vendor', { path }));
 });

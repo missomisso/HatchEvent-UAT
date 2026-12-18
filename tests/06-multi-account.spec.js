@@ -33,7 +33,7 @@ test.describe('MA · Account health', () => {
     if (noPassword.length) test.info().annotations.push({ type: 'note', description: `Not checked, no password secret set: ${noPassword.map(a => a.email).join(', ')}` });
     const failed = wanted.filter(a => passwordFor(a) && !(st[a.key] && st[a.key].ok)).map(a => `${a.email} (${a.role}): ${st[a.key] ? st[a.key].message : 'not tried'}`);
     expect(failed, 'These test accounts could not sign in').toEqual([]);
-    test.skip(noPassword.length === wanted.length, 'Test data: no test account passwords set');
+    test.skip(noPassword.length === wanted.length, 'Test data: no test account secrets set');
   });
 
   test('MA-TC-02 · Every account has the tier listed for it (Bronze, Silver, Gold or none)', meta('Full', null, 'An organiser or vendor tier that changed or expired shows here first'), async ({ playwright }) => {
@@ -58,7 +58,7 @@ test.describe('MA · Account health', () => {
     test('MA-TC-03 · Inactive organiser account is refused at login with a clear message', meta('Full'), async ({ page }) => {
       const a = account('eo-inactive');
       const pw = passwordFor(a);
-      test.skip(!pw, 'Test data: no password secret for example.com accounts');
+      test.skip(!pw, 'Test data: no secret set for example.com accounts');
       await page.goto('/auth/login');
       await page.getByRole('textbox', { name: ui('Email') }).fill(a.email);
       await page.getByRole('textbox', { name: ui('Password') }).fill(pw);

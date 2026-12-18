@@ -40,7 +40,7 @@ function status() {
 /** Signs one account in through the API and returns { ok, http, message, state }. */
 async function apiLogin(request, a) {
   const pw = passwordFor(a);
-  if (!pw) return { ok: false, http: 0, message: `No password set (${passwordNames(a)})` };
+  if (!pw) return { ok: false, http: 0, message: `No secret set (${passwordNames(a)})` };
   const ctx = await request.newContext({ baseURL: BASE });
   try {
     const r = await ctx.post('/api/auth/login', { data: { email: a.email, password: pw, type: a.role }, headers: { Accept: 'application/json' } });

@@ -8,7 +8,7 @@ on:
         required: true
         default: 'all'
         type: choice
-        options: [all, eo, vendor, rfq, svc, access, validation, health, writes, payments]
+        options: [all, eo, vendor, rfq, svc, access, accounts, validation, health, writes, payments]
       payments:
         description: 'Stripe TEST payments (no real money): off, on, or all (all also buys an RSVP package)'
         required: true
@@ -40,6 +40,9 @@ jobs:
       VENDOR_PASSWORD: ${{ secrets.VENDOR_PASSWORD }}
       ADMIN_EMAIL:     ${{ secrets.ADMIN_EMAIL }}       # optional: lets tests check the email log
       ADMIN_PASSWORD:  ${{ secrets.ADMIN_PASSWORD }}
+      # Multi-account tests (data/accounts.json). example.com accounts fall back to EO_PASSWORD.
+      TEST_PASSWORD:            ${{ secrets.TEST_PASSWORD }}
+      TEST_PASSWORD_HATCHEVENT: ${{ secrets.TEST_PASSWORD_HATCHEVENT }}
       WRITE_FLOWS:     ${{ github.event.inputs.write_flows == 'rsvp' && 'rsvp' || '' }}
       TESTER_NAME:     'Laurent Misso (CI)'
 
@@ -129,7 +132,7 @@ jobs:
           rows = load('results/results.json'); c = Counter(r['result'] for r in rows)
           print(f"## HatchEvent UAT — run #{os.environ.get('GITHUB_RUN_NUMBER')}\n")
           print('| Result | Count |\n|---|---|')
-          for k in ['Pass','Pass (flaky)','Fail','Known Bug','Fixed? Re-test','Manual','Skipped']:
+          for k in ['Pass','Pass (flaky)','Fail','Known Bug','To Confirm','Fixed? Re-test','Manual','Skipped']:
               print(f'| {k} | {c.get(k,0)} |')
           bad = [r for r in rows if r['result'] in ('Fail','Fixed? Re-test')]
           login = [r for r in bad if r['error'].startswith('[Not logged in')]

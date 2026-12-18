@@ -230,3 +230,35 @@ S["PAY-TC-02"] = (EO + ", Stripe test mode (PAYMENTS=all)", ["RSVPs → Purchase
                   "Back on the portal with a success message; Package Purchased email (EO8-05) is sent")
 S["PAY-TC-03"] = (EO + ", Stripe test mode", SVC_BUY + ["Pay with test card 4000 0025 0000 3155", "Click Complete on the test authentication window"],
                   "The payment completes and you are back on the portal with a success message")
+
+# ── Multi-account (tests/06-multi-account.spec.js, accounts in data/accounts.json) ─
+ACC = "Use the staging test accounts in data/accounts.json (passwords: ask Laurent)"
+S["MA-TC-01"] = (ACC, ["Log in once with every account in data/accounts.json (choose Vendor for vendor accounts)"],
+                 "Every account logs in, except eo2@example.com (inactive, see MA-TC-03)")
+S["MA-TC-02"] = (ACC, ["For each organiser open Profile and read Membership", "For each vendor open Membership and read the tier"],
+                 "Every account shows the tier listed in data/accounts.json. Note: organiser tiers on staging end 31 Dec 2026")
+S["MA-TC-03"] = (OUT, ["Open /auth/login", "Log in as eo2@example.com"], "\"Your account is inactive. Please contact support.\" is shown and you stay on the login page")
+S["MA-TC-04"] = (ACC, ["As eo1@example.com note the enquiry number of an event (Event enquiries)", "Log in as eo@example.com", "Check Event enquiries", "Open /events/<that event number> directly"],
+                 "eo@example.com never sees eo1's event: not in the list, and the direct link shows 404 (the API answers Forbidden)")
+S["MA-TC-05"] = (ACC, ["As vendor1@example.com open Invoices and note an invoice", "Log in as vendor2@example.com and ask for that invoice's download link"],
+                 "vendor2 is refused (\"You are not allowed to view this invoice\")")
+S["MA-TC-06"] = (ACC, ["As vendor2@example.com note a listing in Draft", "As vendor1@example.com, and again logged out, ask the portal for that listing"],
+                 "SHOULD: both are refused. TODAY: both can read the draft (To Confirm with iFoundries)")
+S["MA-TC-07"] = (ACC, ["As eo1@example.com open Event enquiries and copy the address of a quotation file (PDF)", "Open it in a private window (logged out)"],
+                 "SHOULD: login required. TODAY: the file opens for anyone with the address (To Confirm with iFoundries)")
+S["MA-TC-08"] = (ACC, ["Log in as owner+5@example.com (vendor team of vendor1)", "Open Membership", "Open /vendor/credits"],
+                 "No Upgrade or Buy Listings button and no credit packages: team accounts cannot buy (vendor1 itself can)")
+S["MA-TC-09"] = (ACC, ["Log in as owner+1, manager+1 and member+1 @example.com (organiser team of eo@example.com)", "Try to buy an RSVP package or service"],
+                 "Team accounts cannot buy packages; eo@example.com can")
+S["MA-TC-10"] = (ACC, ["Open Teams (/eo/teams or /vendor/team) as eo@example.com, manager+1, member+1 (organiser) and as vendor1, manager+1, member+1 (vendor)"],
+                 "Only the main accounts (eo@example.com, vendor1) show \"Invite teammates\"")
+S["MA-TC-11"] = (ACC, ["Compare Listing and Credits between vendor1@example.com and owner+5@example.com"], "The team account sees the same listings and the same credit balance")
+S["MA-TC-12"] = (ACC, ["Log in as manager+1@example.com (organiser team of eo@example.com)", "Open Event enquiries"],
+                 "SHOULD: the account's events are shown. TODAY: 0 events and Forbidden on the account's events (To Confirm with iFoundries)")
+S["MA-TC-13"] = (ACC, ["Log in as owner+1@example.com (organiser team owner)", "Open Profile"],
+                 "SHOULD: the account tier (Gold) is shown. TODAY: no tier and no company (To Confirm with iFoundries)")
+S["MA-TC-14"] = (ACC, ["Log in as vendor11@hatchevent.com (Bronze)", "Open /vendor/credits"], "\"Upgrade to Silver or Gold to buy credits\"; no credit packages")
+S["MA-TC-15"] = (ACC, ["Log in as vendor@example.com (Silver)", "Open /vendor/credits", "Do NOT continue to payment"], "The credit packages (Package A ...) are listed")
+S["MA-TC-16"] = (ACC, ["Open Membership as vendor11@hatchevent.com (Bronze), vendor@example.com (Silver) and vendor1@example.com (Gold)"],
+                 "Bronze: 2.5x Minimum Lead Price. Silver: 20% off. Gold: 40% off")
+S["MA-TC-17"] = (ACC, ["Open Profile as eo1@example.com, eo@example.com and user1@hatchevent.com"], "Membership shows Silver, Gold and Bronze")

@@ -9,6 +9,7 @@
     "test:rfq":         "playwright test tests/rfq-process.spec.js",
     "test:svc":         "playwright test tests/event-service.spec.js",
     "test:access":      "playwright test tests/00-access-control.spec.js tests/zz-logout.spec.js",
+    "test:accounts":    "playwright test tests/06-multi-account.spec.js",
     "test:validation":  "playwright test tests/01-validation.spec.js",
     "test:health":      "playwright test tests/03-page-health.spec.js",
     "test:writes":      "playwright test tests/04-write-flows.spec.js",

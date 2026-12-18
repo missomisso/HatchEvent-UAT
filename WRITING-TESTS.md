@@ -39,6 +39,8 @@ The test ID must match the tracker row. The text after `·` becomes the scenario
 | `ui('Text', exact)` | `helpers/robust.js` | Match on-screen wording. It ignores case, spacing, icons, filler words, "&" or "and", British or American spelling, and the renames in `RENAMES` |
 | `needs(locator, 'what')` | `helpers/robust.js` | Skip with "Test data: ..." when staging has no data for the check |
 | `knownBug('BUG-xx')` | `helpers/robust.js` | Expect a failure while that bug is Open or In Progress. It turns into a normal check once the bug is Fixed |
+| `toConfirm('why')` | `helpers/robust.js` | For behaviour that looks wrong but is not a Bug Log bug yet. Shows as "To Confirm" until the portal changes, then as "Fixed? Re-test" |
+| `as(browser, 'vendor11')`, `api(page, '/path')`, `currentTier(page, a)` | `helpers/accounts.js` | Open a read-only browser signed in as any account in `data/accounts.json`; read the portal API with that session; read the account's tier |
 | `open(page, path)`, `heading(page, text)` | `helpers/portal.js` | Go to a page and wait; find a heading loosely |
 | `EO_PAGES`, `VENDOR_PAGES` | `helpers/portal.js` | Sidebar link, address and heading of each page |
 | `wizard`, `rsvp`, `tickTerms`, `pastRfqs` | `helpers/portal.js` | Walk the event wizard and RSVP editor, tick T&C, find the Past RFQs section |

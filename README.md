@@ -34,6 +34,7 @@ A run takes about 45 minutes. Runs on main commit their results to `data/`. Runs
 | `tests/03-page-health.spec.js` | HLT-TC-xx | Every page: load time, heading, server errors, script errors, broken images, placeholder text |
 | `tests/04-write-flows.spec.js` | WR-TC-xx | Flows that change data, on **UAT-AUTO** test data only |
 | `tests/05-payments.spec.js` | PAY-TC-xx, EO-TC-19, RFQ-TC-13, RFQ-TC-14 | Real purchases with Stripe **test** cards (Mondays and on demand). See [PAYMENTS.md](PAYMENTS.md) |
+| `tests/06-multi-account.spec.js` | MA-TC-01 to 17 | Tests that need several accounts: every test account signs in and has its tier, one account cannot see another's data, team owner / manager / member rights, Bronze vs Silver vs Gold. Read-only. Accounts: `data/accounts.json` |
 
 Every test carries a **depth** label:
 
@@ -48,6 +49,7 @@ Every test carries a **depth** label:
 | Pass | Worked |
 | Fail | Did not work. Look at it the same day (see below) |
 | Known Bug | An Open or In Progress Bug Log bug is still there, as expected |
+| To Confirm | Looks wrong but is not in the Bug Log yet. The test checks what should happen; confirm with iFoundries, then log a bug or change the test |
 | Fixed? Re-test | A test that expected a bug has passed. Re-test by hand and close the bug |
 | Manual | A person needs to do this one |
 | Pass (flaky) | Passed only on the retry |

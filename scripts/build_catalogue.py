@@ -23,7 +23,7 @@ FINDINGS = json.load(open(os.path.join(ROOT, "helpers", "findings.json"), encodi
 
 NAVY, F = "1F3A5F", "Arial"
 THIN = Side(border_style="thin", color="BFBFBF"); BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-FILL = {"Pass": "C6EFCE", "Pass (flaky)": "E2EFDA", "Fail": "FFC7CE", "Known Bug": "FCE4D6", "Fixed? Re-test": "BDD7EE",
+FILL = {"Pass": "C6EFCE", "Pass (flaky)": "E2EFDA", "Fail": "FFC7CE", "Known Bug": "FCE4D6", "To Confirm": "FFF2CC", "Fixed? Re-test": "BDD7EE",
         "Manual": "EDEDED", "Skipped": "FFEB9C", "Full": "C6EFCE", "Partial": "FFEB9C"}
 
 
@@ -77,6 +77,7 @@ def main():
         ("", False),
         ("Result", True),
         ("Pass / Fail — as usual.   Known Bug — test expects the linked bug and it is still there.", False),
+        ("To Confirm — looks wrong but is not in the Bug Log yet; confirm with iFoundries, then log a bug or update the test.", False),
         ("Fixed? Re-test — test expected a bug but passed: the bug looks fixed — re-test by hand and close it.", False),
         ("", False),
         ("Safety", True),
@@ -116,7 +117,7 @@ def main():
 
     # ── Summary (formulas over the catalogue) ──
     sm = wb.create_sheet("Summary", 1)
-    results = ["Pass", "Pass (flaky)", "Fail", "Known Bug", "Fixed? Re-test", "Manual", "Skipped", "Not run yet"]
+    results = ["Pass", "Pass (flaky)", "Fail", "Known Bug", "To Confirm", "Fixed? Re-test", "Manual", "Skipped", "Not run yet"]
     header(sm, 1, [("Journey / Suite", 26)] + [(r, 12) for r in results] + [("Total", 9), ("Full", 8), ("Partial", 9), ("Manual depth", 12)])
     for i, j in enumerate(JOURNEY.values(), 2):
         cell(sm, i, 1, j, bold=True)

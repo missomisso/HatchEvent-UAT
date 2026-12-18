@@ -13,6 +13,7 @@ Result values written:
   Pass            test passed
   Fail            test failed — look at it
   Known Bug       test.fail() test still failing → the linked bug is still present
+  To Confirm      toConfirm() test: the portal still does what we think is wrong, not yet a Bug Log bug
   Fixed? Re-test  test.fail() test PASSED → the linked bug looks fixed, re-test by hand and close it
   Manual          test is marked Manual (needs a person: OTP email, OAuth, payment, mobile app)
   Skipped         skipped for another reason (see Notes)
@@ -34,21 +35,27 @@ RUNS_BOOK = "HatchEvent_Playwright_Runs.xlsx"
 TESTER = os.environ.get("TESTER_NAME", "Laurent Misso")
 SHEET = "Playwright Runs"
 
-ID_RE = re.compile(r"^((?:EO|VD|RFQ|SVC|AC|NEG|HLT|WR|PAY)-TC-\d+[a-z]?|REG-BUG-\d+[a-z]?|NEW-\d+[a-z]?)")
+ID_RE = re.compile(r"^((?:EO|VD|RFQ|SVC|AC|NEG|HLT|WR|PAY|MA)-TC-\d+[a-z]?|REG-BUG-\d+[a-z]?|NEW-\d+[a-z]?)")
 JOURNEY = {"EO": "EO Journey", "VD": "Vendor Registration", "RFQ": "RFQ Process", "SVC": "Event Service & RSVP",
-           "AC": "Access Control", "NEG": "Validation", "HLT": "Page Health", "WR": "Write Flows (UAT-AUTO)", "PAY": "Payments (Stripe test)",
+           "AC": "Access Control", "NEG": "Validation", "HLT": "Page Health", "WR": "Write Flows (UAT-AUTO)", "PAY": "Payments (Stripe test)", "MA": "Multi-Account",
            "REG": "Bug Regression", "NEW": "New Findings"}
 
 HEADERS = [("A", "Run Date", 12), ("B", "Tester", 18), ("C", "Journey", 22), ("D", "TC ID", 13), ("E", "Scenario", 55),
            ("F", "Result", 15), ("G", "Duration (s)", 11), ("H", "Error Message", 55), ("I", "Depth", 9),
            ("J", "Linked Bugs", 16), ("K", "Notes", 50)]
-FILL = {"Pass": "C6EFCE", "Pass (flaky)": "E2EFDA", "Fail": "FFC7CE", "Known Bug": "FCE4D6", "Fixed? Re-test": "BDD7EE",
+FILL = {"Pass": "C6EFCE", "Pass (flaky)": "E2EFDA", "Fail": "FFC7CE", "Known Bug": "FCE4D6", "To Confirm": "FFF2CC", "Fixed? Re-test": "BDD7EE",
         "Manual": "EDEDED", "Skipped": "FFEB9C"}
 THIN = Side(border_style="thin", color="BFBFBF"); BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
 def ann(test, typ):
-    return "; ".join(a.get("description", "") for a in test.get("annotations", []) if a.get("type") == typ)
+    # Static annotations live on the test; ones added while it runs may only be on the last result.
+    last = (test.get("results") or [{}])[-1]
+    seen = []
+    for a in test.get("annotations", []) + last.get("annotations", []):
+        if a.get("type") == typ and a.get("description", "") not in seen:
+            seen.append(a.get("description", ""))
+    return "; ".join(seen)
 
 
 # A failure where the page simply did not show the expected element is most often a wording or
@@ -70,6 +77,8 @@ def classify(spec):
     for r in results:
         for e in r.get("errors", []) or ([r["error"]] if r.get("error") else []):
             err = re.sub(r"\x1b\[[0-9;]*m", "", e.get("message", ""))[:400]
+    if expected == "failed" and ann(t, "confirm"):
+        return ("To Confirm", "") if status == "failed" else ("Fixed? Re-test", "Now behaves as expected: confirm with iFoundries, then remove toConfirm()")
     if expected == "failed":
         return ("Known Bug", "") if status == "failed" else ("Fixed? Re-test", "Expected-failure test passed — bug may be fixed")
     if status == "passed":
@@ -96,7 +105,7 @@ def load(path):
                 if t.get("projectName") == "setup":
                     continue
                 res, err = classify(spec)
-                notes = "; ".join(filter(None, [ann(t, "note"), ann(t, "known"), ann(t, "slow"), ann(t, "skip"),
+                notes = "; ".join(filter(None, [ann(t, "note"), ann(t, "confirm") and "To confirm with iFoundries: " + ann(t, "confirm"), ann(t, "known"), ann(t, "slow"), ann(t, "skip"),
                                                 ann(t, "write-guard-blocked") and "write-guard blocked: " + ann(t, "write-guard-blocked")]))
                 out.append(dict(tc=tc, journey=JOURNEY.get(re.split(r"-", tc)[0], ""),
                                 scenario=spec["title"].split("·", 1)[-1].strip(), result=res, error=err,

@@ -9,6 +9,10 @@
 //  knownBug(id, why)  Expects a failure ONLY while the bug is Open or In Progress in the Bug Log
 //                     (helpers/bug-status.json). Once it is Fixed or Confirmed Intended the test
 //                     runs as a normal check, so it can never show as a "Known Bug" by mistake.
+//  toConfirm(why)     For behaviour that looks wrong but is not yet a Bug Log bug (to confirm with
+//                     iFoundries). The test states what SHOULD happen; while the portal still does
+//                     otherwise it shows as "To Confirm" (not Fail). If the portal changes to the
+//                     expected behaviour it shows as "Fixed? Re-test". Log it as a bug or remove the line.
 //  bugLinks(ids)      Keeps only links to real Bug Log bugs (drops Confirmed Intended / unknown).
 const STATUS = require('./bug-status.json');
 
@@ -79,6 +83,12 @@ function knownBug(id, why = '') {
   else test.info().annotations.push({ type: 'note', description: `${id} is ${STATUS[id] || 'not in the Bug Log'}, so this runs as a normal check` });
 }
 
+function toConfirm(why) {
+  const { test } = require('@playwright/test');
+  test.info().annotations.push({ type: 'confirm', description: why });
+  test.fail(true, `To confirm with iFoundries: ${why}`);
+}
+
 function bugLinks(ids) {
   if (!ids) return { keep: null, dropped: [] };
   const all = String(ids).split(/[\s,/]+/).filter(Boolean);
@@ -86,4 +96,4 @@ function bugLinks(ids) {
   return { keep: keep.length ? keep.join(', ') : null, dropped: all.filter(x => !isRealBug(x)) };
 }
 
-module.exports = { ui, needs, knownBug, bugLinks, isOpen, isRealBug, STATUS, RENAMES };
+module.exports = { ui, needs, knownBug, toConfirm, bugLinks, isOpen, isRealBug, STATUS, RENAMES };

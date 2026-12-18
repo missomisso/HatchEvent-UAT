@@ -1,0 +1,252 @@
+{
+  "_about": "Staging test accounts used by the multi-account tests (tests/06-multi-account.spec.js). NO PASSWORDS HERE: example.com accounts use the TEST_PASSWORD secret (falls back to EO_PASSWORD); hatchevent.com accounts use TEST_PASSWORD_HATCHEVENT. tier = the tier the account should have (null = none). Checked on staging 18 Dec 2026.",
+  "password_env": {
+    "example.com": [
+      "TEST_PASSWORD",
+      "EO_PASSWORD"
+    ],
+    "hatchevent.com": [
+      "TEST_PASSWORD_HATCHEVENT"
+    ]
+  },
+  "accounts": [
+    {
+      "key": "eo1",
+      "email": "eo1@example.com",
+      "role": "eo",
+      "kind": "main",
+      "tier": "Silver",
+      "company": "Demo EO1",
+      "expect_login": true,
+      "notes": "Main automated Event Organiser account (EO_EMAIL)"
+    },
+    {
+      "key": "eo-gold",
+      "email": "eo@example.com",
+      "role": "eo",
+      "kind": "main",
+      "tier": "Gold",
+      "company": "Test",
+      "expect_login": true,
+      "notes": "Second organiser, owns the eo-team-1 team"
+    },
+    {
+      "key": "eo-user1",
+      "email": "user1@hatchevent.com",
+      "role": "eo",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "User1 HatchEvent",
+      "expect_login": true
+    },
+    {
+      "key": "eo-user2",
+      "email": "user2@hatchevent.com",
+      "role": "eo",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "User2 HatchEvent",
+      "expect_login": true
+    },
+    {
+      "key": "eo-inactive",
+      "email": "eo2@example.com",
+      "role": "eo",
+      "kind": "inactive",
+      "expect_login": false,
+      "notes": "Inactive on staging: login must be refused"
+    },
+    {
+      "key": "eo-team1-owner",
+      "email": "owner+1@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Owner",
+      "belongs_to": "eo-gold",
+      "expect_login": true,
+      "notes": "Shows no tier today (to confirm)"
+    },
+    {
+      "key": "eo-team1-manager",
+      "email": "manager+1@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Manager",
+      "belongs_to": "eo-gold",
+      "tier": "Gold",
+      "company": "Demo EO Company",
+      "expect_login": true
+    },
+    {
+      "key": "eo-team1-member",
+      "email": "member+1@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Member",
+      "belongs_to": "eo-gold",
+      "tier": "Gold",
+      "company": "Demo EO Company",
+      "expect_login": true
+    },
+    {
+      "key": "eo-team6-owner",
+      "email": "owner+6@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Owner",
+      "belongs_to": "eo-inactive",
+      "expect_login": true
+    },
+    {
+      "key": "eo-team6-manager",
+      "email": "manager+6@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Manager",
+      "belongs_to": "eo-inactive",
+      "tier": "Bronze",
+      "company": "Demo EO2 Company",
+      "expect_login": true
+    },
+    {
+      "key": "eo-team6-member",
+      "email": "member+6@example.com",
+      "role": "eo",
+      "kind": "team",
+      "team_role": "Member",
+      "belongs_to": "eo-inactive",
+      "tier": "Bronze",
+      "company": "Demo EO2 Company",
+      "expect_login": true
+    },
+    {
+      "key": "vendor1",
+      "email": "vendor1@example.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Gold",
+      "company": "Demo Vendor Company 1",
+      "expect_login": true,
+      "notes": "Main automated vendor account (VENDOR_EMAIL). Silver already bought for 2027"
+    },
+    {
+      "key": "vendor2",
+      "email": "vendor2@example.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Gold",
+      "company": "Demo Vendor Company 2",
+      "expect_login": true
+    },
+    {
+      "key": "vendor-silver",
+      "email": "vendor@example.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Silver",
+      "company": "dev",
+      "expect_login": true,
+      "notes": "No listings"
+    },
+    {
+      "key": "vendor11",
+      "email": "vendor11@hatchevent.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "HatchEvent Sample Pte Ltd",
+      "expect_login": true,
+      "notes": "Event Space listing"
+    },
+    {
+      "key": "vendor12",
+      "email": "vendor12@hatchevent.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "Vendor12",
+      "expect_login": true,
+      "notes": "Event Space listing"
+    },
+    {
+      "key": "vendor13",
+      "email": "vendor13@hatchevent.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "Vendor 13 - Ivory By PU3",
+      "expect_login": true,
+      "notes": "Event Space listing"
+    },
+    {
+      "key": "vendor14",
+      "email": "vendor14@hatchevent.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Bronze",
+      "company": "Vendor 14 - MBS Auditorium",
+      "expect_login": true,
+      "notes": "Event Space listing"
+    },
+    {
+      "key": "vendor15",
+      "email": "vendor15@hatchevent.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Gold",
+      "company": "HatchEvent",
+      "expect_login": true,
+      "notes": "American and Thai restaurant listings"
+    },
+    {
+      "key": "vendor1-team-owner",
+      "email": "owner+5@example.com",
+      "role": "vendor",
+      "kind": "team",
+      "team_role": "Owner",
+      "belongs_to": "vendor1",
+      "tier": "Gold",
+      "company": "Demo Vendor Company 1",
+      "expect_login": true
+    },
+    {
+      "key": "vendor2-team-owner",
+      "email": "owner+9@example.com",
+      "role": "vendor",
+      "kind": "team",
+      "team_role": "Owner",
+      "belongs_to": "vendor2",
+      "tier": "Gold",
+      "company": "Demo Vendor Company 2",
+      "expect_login": true
+    },
+    {
+      "key": "vendor-team1-owner",
+      "email": "owner+1@example.com",
+      "role": "vendor",
+      "kind": "team",
+      "team_role": "Owner",
+      "company": "Demo Vendor Company",
+      "expect_login": true,
+      "notes": "Main account of this team is not on staging"
+    },
+    {
+      "key": "vendor-team1-manager",
+      "email": "manager+1@example.com",
+      "role": "vendor",
+      "kind": "team",
+      "team_role": "Manager",
+      "company": "Demo Vendor Company",
+      "expect_login": true
+    },
+    {
+      "key": "vendor-team1-member",
+      "email": "member+1@example.com",
+      "role": "vendor",
+      "kind": "team",
+      "team_role": "Member",
+      "company": "Demo Vendor Company",
+      "expect_login": true
+    }
+  ]
+}

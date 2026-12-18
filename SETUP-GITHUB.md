@@ -16,6 +16,8 @@ Settings > Secrets and variables > Actions: https://github.com/missomisso/HatchE
 | `EO_EMAIL`, `EO_PASSWORD` | Staging Event Organiser test account | Yes |
 | `VENDOR_EMAIL`, `VENDOR_PASSWORD` | Staging vendor test account | Yes |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Staging admin account | Optional: lets the payment tests check the email log (see [PAYMENTS.md](PAYMENTS.md)) |
+| `TEST_PASSWORD_HATCHEVENT` | Password of the @hatchevent.com test accounts (user1, user2, vendor11 to vendor15) | For the multi-account tests. Without it those accounts are skipped |
+| `TEST_PASSWORD` | Password of the @example.com test accounts | Optional: when not set, `EO_PASSWORD` is used (same password today) |
 
 GitHub never shows a saved secret again; you can only overwrite it. Secrets never appear in the logs.
 
@@ -24,7 +26,7 @@ GitHub never shows a saved secret again; you can only overwrite it. Secrets neve
 1. Go to **Actions** > **HatchEvent UAT** (left side).
 2. Click **Run workflow** and choose:
    - **Branch**: `main` feeds the tracker. Any other branch is a trial run: its results stay in the artifacts and are never committed.
-   - **Which tests to run**: `all`, one suite, or `payments`.
+   - **Which tests to run**: `all`, one suite (`accounts` = the multi-account tests), or `payments`.
    - **Stripe TEST payments**: `off`, `on`, or `all` (all also buys an RSVP package, which uses up one event).
    - **RSVP design write**: `off` or `rsvp`.
 3. Click the green **Run workflow** button. A full run takes about 45 minutes.

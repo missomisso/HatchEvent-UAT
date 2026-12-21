@@ -237,7 +237,8 @@ test.describe('EO-TC-06–31 · Signed-in EO', () => {
     await page.getByRole('button', { name: ui('Continue') }).click();
     await expect(page).toHaveURL(/rsvp\/package\/summary/);
     const t = await bodyText(page);
-    expect(t).toMatch(/\$ ?200 \/ event/);
+    // Gold is S$200 per event (Bronze free for the first year, decided 12 Dec 2026). The "/ event" label was dropped on staging in Dec 2026.
+    expect(t, 'Gold package price').toMatch(/Gold Package[\s\S]{0,120}?\$ ?200(?![\d,])/);
     expect(t, 'no monthly price (BUG-44)').not.toMatch(/per month|\/ ?month/i);
     const pay = page.getByRole('button', { name: /Secure checkout at STRIPE/i });
     await expect(pay).toBeDisabled();

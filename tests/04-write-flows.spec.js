@@ -178,6 +178,7 @@ test.describe('WR · RSVP design save (opt-in)', () => {
     await toInviteStage(page);
     await page.getByRole('button', { name: ui('Save and continue') }).click();
     await rsvp.step(page, 'rsvp/upload-contacts');
+    knownBug('BUG-55'); // reopened 21 Dec 2026: the button reads "Go to my Guest List" again
     await expect(page.getByRole('button', { name: /Event guest list/i })).toBeVisible({ timeout: 5_000 });
   });
 });

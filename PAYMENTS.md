@@ -1,6 +1,6 @@
 # Stripe test payments
 
-HatchEvent takes payments through **Stripe Checkout**: the portal sends the buyer to `checkout.stripe.com` and Stripe sends them back after paying. Staging uses Stripe **test mode**, so test card numbers complete real purchases on staging and no money moves.
+HatchEvent takes payments through **Stripe Checkout**: the portal sends the buyer to `checkout.stripe.com` and Stripe sends them back after paying. Since 20 Dec 2026 a **Standard Terms for Add-on Services** window opens first; "Agree and continue" unlocks only once the terms are scrolled to the end. The tests scroll, check the lock, and agree (`agreeAddOnTerms` in `helpers/stripe.js`). NEG-TC-21 and NEG-TC-22 check the lock every day without paying. Staging uses Stripe **test mode**, so test card numbers complete real purchases on staging and no money moves.
 
 `tests/05-payments.spec.js` uses this to test the purchase flows end to end.
 
@@ -55,6 +55,7 @@ Each paid run adds test invoices to the test accounts, adds credits to the test 
 ## If a payment test fails
 
 - **STOPPED: not in Stripe TEST mode**: staging checkout is using live keys. Do not re-run. Tell iFoundries at once.
+- **Neither the Stripe checkout nor the add-on terms window appeared**: the portal changed what happens after the Stripe button. Open the HTML report screenshot and update `waitForTestCheckout` in `helpers/stripe.js`.
 - **Element not found on checkout.stripe.com**: Stripe changed its page. Update the field selectors in `helpers/stripe.js`.
 - **Purchase worked but no invoice or email**: likely a product bug. Check Billing and the admin email log by hand, then log it.
 - **Blocked by UAT write-guard** in the test notes: the portal called a purchase address the guard does not know. Add a pattern to the `payments` scope in `helpers/fixtures.js`.

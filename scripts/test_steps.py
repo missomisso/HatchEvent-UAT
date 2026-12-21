@@ -262,7 +262,7 @@ S["MA-TC-12"] = (ACC, ["Log in as manager+1@example.com (organiser team of eo@ex
 S["MA-TC-13"] = (ACC, ["Log in as owner+1@example.com (organiser team owner)", "Open Profile"],
                  "SHOULD: the account tier (Gold) is shown. TODAY: no tier and no company (To Confirm with iFoundries)")
 S["MA-TC-14"] = (ACC, ["Log in as vendor11@hatchevent.com (Bronze)", "Open /vendor/credits"], "\"Upgrade to Silver or Gold to buy credits\"; no credit packages")
-S["MA-TC-15"] = (ACC, ["Log in as a Silver vendor (none on staging since 21 Dec) or a Gold vendor such as vendor1@example.com", "Open /vendor/credits", "Do NOT continue to payment"], "The credit packages (Package A ...) are listed")
-S["MA-TC-16"] = (ACC, ["Open Membership as vendor11@hatchevent.com (Bronze), a Silver vendor if one exists, and vendor1@example.com (Gold)"],
+S["MA-TC-15"] = (ACC, ["Log in as the Silver vendor ven4@example.com (or a Gold vendor such as vendor1@example.com)", "Open /vendor/credits", "Do NOT continue to payment"], "The credit packages (Package A ...) are listed")
+S["MA-TC-16"] = (ACC, ["Open Membership as vendor11@hatchevent.com (Bronze), ven4@example.com (Silver) and vendor1@example.com (Gold)"],
                  "Bronze: 2.5x Minimum Lead Price. Silver: 20% off. Gold: 40% off")
 S["MA-TC-17"] = (ACC, ["Open Profile as eo1@example.com, eo@example.com and user1@hatchevent.com"], "Membership shows Silver, Gold and Bronze")

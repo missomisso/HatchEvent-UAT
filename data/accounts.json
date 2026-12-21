@@ -1,5 +1,5 @@
 {
-  "_about": "Staging test accounts used by the multi-account tests (tests/06-multi-account.spec.js). NO PASSWORDS HERE: example.com accounts use the TEST_PASSWORD secret (falls back to EO_PASSWORD); hatchevent.com accounts use TEST_PASSWORD_HATCHEVENT. tier = the tier the account should have (null = none). Checked on staging 18 Dec 2026. vendor@example.com (the only Silver vendor) was removed from staging between 18 and 21 Dec 2026; no Silver vendor test account until VEN-04 / VEN-05 are created.",
+  "_about": "Staging test accounts used by the multi-account tests (tests/06-multi-account.spec.js). NO PASSWORDS HERE: example.com accounts use the TEST_PASSWORD secret (falls back to EO_PASSWORD); hatchevent.com accounts use TEST_PASSWORD_HATCHEVENT. tier = the tier the account should have (null = none). Checked on staging 18 Dec 2026. vendor@example.com (the only Silver vendor) was removed from staging between 18 and 21 Dec 2026; replaced on 21 Dec 2026 by ven4@example.com (VEN-04, Silver).",
   "password_env": {
     "example.com": [
       "TEST_PASSWORD",
@@ -137,6 +137,16 @@
       "tier": "Gold",
       "company": "Demo Vendor Company 2",
       "expect_login": true
+    },
+    {
+      "key": "vendor-silver",
+      "email": "ven4@example.com",
+      "role": "vendor",
+      "kind": "main",
+      "tier": "Silver",
+      "company": "VEN-04 Silver Event Test",
+      "expect_login": true,
+      "notes": "VEN-04, created 21 Dec 2026 through the staging admin portal and upgraded to Silver there (valid to 20 Dec 2027). No listing yet"
     },
     {
       "key": "vendor11",

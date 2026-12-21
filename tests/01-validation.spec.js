@@ -1,7 +1,20 @@
 // tests/01-validation.spec.js — form validation & negative paths (NEG-TC-xx)
 const { ui, needs, knownBug } = require('../helpers/robust');
 const { test, expect, meta } = require('../helpers/fixtures');
-const { open, NO_STATE, EO_STATE, VENDOR_STATE, expectToast, wizard, rsvp } = require('../helpers/portal');
+const { open, NO_STATE, EO_STATE, VENDOR_STATE, expectToast, wizard, rsvp, tickTerms } = require('../helpers/portal');
+const { TERMS_HEADING, AGREE, scrollAddOnTermsToEnd } = require('../helpers/stripe');
+
+/** After the Stripe button: the add-on terms window opens, Agree stays locked until scrolled to the end. Never presses Agree. */
+async function addOnTermsLocked(page, stripeButton) {
+  await tickTerms(page);
+  await page.getByRole('button', { name: stripeButton }).click();
+  await expect(page.getByRole('heading', { name: TERMS_HEADING }).first()).toBeVisible();
+  const agree = page.getByRole('button', { name: AGREE });
+  await expect(agree).toBeDisabled();
+  await scrollAddOnTermsToEnd(page);
+  await expect(agree).toBeEnabled();
+  // Stops here: pressing Agree would create an order and open Stripe (the write-guard would block it anyway)
+}
 
 test.describe('NEG · Login & account forms (logged out)', () => {
   test.use({ storageState: NO_STATE });
@@ -154,6 +167,15 @@ test.describe('NEG · EO forms', () => {
     await expect(page).toHaveURL(/he-services\/summary/);
     await expect(page.getByRole('button', { name: /Secure checkout at STRIPE/i })).toBeDisabled();
   });
+
+  test('NEG-TC-21 · Services checkout: add-on terms must be scrolled to the end before "Agree and continue" unlocks', meta('Full', null, 'Stops before Agree: no order, no Stripe'), async ({ page }) => {
+    await open(page, '/eo/services');
+    await page.getByRole('button', { name: ui('HatchEvent Services') }).first().click();
+    await page.getByRole('button', { name: /Vendor Evaluation Services/ }).click();
+    await page.getByRole('button', { name: ui('Continue') }).click();
+    await expect(page).toHaveURL(/he-services\/summary/);
+    await addOnTermsLocked(page, /Secure checkout at STRIPE/i);
+  });
 });
 
 test.describe('NEG · Vendor forms', () => {
@@ -179,6 +201,14 @@ test.describe('NEG · Vendor forms', () => {
     await page.getByRole('button', { name: ui('Continue') }).click();
     await expect(page).toHaveURL(/credits\/summary/);
     await expect(page.getByRole('button', { name: /Payment via Stripe/i })).toBeDisabled();
+  });
+
+  test('NEG-TC-22 · Credits checkout: add-on terms must be scrolled to the end before "Agree and continue" unlocks', meta('Full', null, 'Stops before Agree: no order, no Stripe'), async ({ page }) => {
+    await open(page, '/vendor/credits');
+    await page.getByRole('button', { name: /Package A/ }).click();
+    await page.getByRole('button', { name: ui('Continue') }).click();
+    await expect(page).toHaveURL(/credits\/summary/);
+    await addOnTermsLocked(page, /Payment via Stripe/i);
   });
 
   test('NEG-TC-20 · Vendor change password with empty fields is blocked', meta('Full'), async ({ page }) => {

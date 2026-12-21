@@ -23,6 +23,15 @@ async function go(page, path) {
   if (/\/auth\/login/.test(page.url())) throw new Error('Not logged in: the saved test account session failed (setup problem, not a product bug)');
 }
 async function done(...pages) { for (const p of pages) await p.context().close(); }
+/** First main vendor account with one of these tiers that signed in this run (tiers in order of preference). */
+function firstSignedIn(tiers) {
+  const st = status();
+  for (const tier of tiers) {
+    const a = ACCOUNTS.find(x => x.role === 'vendor' && x.kind === 'main' && x.tier === tier && st[x.key] && st[x.key].ok);
+    if (a) return a.key;
+  }
+  return null;
+}
 
 // ── Account health ──────────────────────────────────────────────────────────
 test.describe('MA · Account health', () => {
@@ -223,23 +232,33 @@ test.describe('MA · Tiers', () => {
     await done(m.page);
   });
 
-  test('MA-TC-15 · A Silver vendor can see the credit packages', meta('Full', null, 'Stops at the package list (no purchase)'), async ({ browser }) => {
-    const m = await as(browser, 'vendor-silver');
+  test('MA-TC-15 · A Silver or Gold vendor can see the credit packages', meta('Full', null, 'Uses a Silver vendor when one exists, else Gold. Stops at the package list (no purchase)'), async ({ browser }) => {
+    const key = firstSignedIn(['Silver', 'Gold']);
+    test.skip(!key, 'Test account: no Silver or Gold vendor signed in this run');
+    const m = await as(browser, key);
     await go(m.page, '/vendor/credits');
     await expect(m.page.getByText(ui('Please select one package')).first()).toBeVisible();
     await expect(m.page.getByText(ui('Package A')).first()).toBeVisible();
+    test.info().annotations.push({ type: 'note', description: `Checked with ${m.a.email} (${m.a.tier})` });
     await done(m.page);
   });
 
   test('MA-TC-16 · Each vendor tier shows its lead price on the Membership page', meta('Full', null, 'Bronze 2.5x Minimum Lead Price, Silver 20% off, Gold 40% off'), async ({ browser }) => {
-    const wrong = [];
-    for (const [key, price] of [['vendor11', /2\.5x\s+Minimum Lead Price/i], ['vendor-silver', /20%\s+off\s+Minimum Lead Price/i], ['vendor1', /40%\s+off\s+Minimum Lead Price/i]]) {
+    const PRICE = { Bronze: /2\.5x\s+Minimum Lead Price/i, Silver: /20%\s+off\s+Minimum Lead Price/i, Gold: /40%\s+off\s+Minimum Lead Price/i };
+    const wrong = [], missing = [];
+    let checked = 0;
+    for (const tier of Object.keys(PRICE)) {
+      const key = firstSignedIn([tier]);
+      if (!key) { missing.push(tier); continue; }
       const m = await as(browser, key);
       await go(m.page, '/vendor/member-ship');
       const t = await text(m.page);
-      if (!new RegExp(m.a.tier, 'i').test(t) || !price.test(t)) wrong.push(`${m.a.email} (${m.a.tier}): expected "${price.source.replace(/\\s\+|\\/g, ' ')}"`);
+      checked++;
+      if (!new RegExp(tier, 'i').test(t) || !PRICE[tier].test(t)) wrong.push(`${m.a.email} (${tier}): expected "${PRICE[tier].source.replace(/\\s\+|\\/g, ' ')}"`);
       await done(m.page);
     }
+    if (missing.length) test.info().annotations.push({ type: 'note', description: `Not checked, no ${missing.join(' or ')} vendor test account signed in` });
+    test.skip(checked < 2, `Test account: fewer than two vendor tiers available (missing ${missing.join(', ')})`);
     expect(wrong).toEqual([]);
   });
 

@@ -23,10 +23,56 @@ function assertStaging() {
   if (!/staging/i.test(host)) throw new Error(`STOPPED: payment tests run only against staging, not ${host}`);
 }
 
-/** Wait for the redirect to Stripe and refuse anything that is not a TEST-mode session. */
+// Since 20 Dec 2026 the portal shows "Standard Terms for Add-on Services for EO and Vendor" after the
+// Stripe button. "Agree and continue" stays disabled until the terms are scrolled to the end; only then
+// does the portal create the order (POST /orders/checkout) and redirect to Stripe.
+const TERMS_HEADING = /Standard Terms for Add-on Services/i;
+const AGREE = /Agree and continue/i;
+
+/** Scrolls the add-on terms box to the end (the box under the heading that scrolls). */
+async function scrollAddOnTermsToEnd(page) {
+  for (let i = 0; i < 6; i++) {
+    const atEnd = await page.evaluate((src) => {
+      const h = [...document.querySelectorAll('h1,h2,h3,h4,h5')].find(x => new RegExp(src, 'i').test(x.textContent));
+      if (!h) return false;
+      const box = [...(h.parentElement || document.body).querySelectorAll('*')]
+        .find(e => e.scrollHeight > e.clientHeight + 20 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+      if (!box) return true; // nothing to scroll: short terms
+      box.scrollTop = box.scrollHeight;
+      box.dispatchEvent(new Event('scroll', { bubbles: true }));
+      return box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+    }, TERMS_HEADING.source);
+    if (atEnd) return;
+    await page.waitForTimeout(300);
+  }
+}
+
+/** If the add-on terms window is open: scroll to the end, check the button unlocks, press it. Returns true if it was shown. */
+async function agreeAddOnTerms(page) {
+  const heading = page.getByRole('heading', { name: TERMS_HEADING }).first();
+  if (!(await heading.isVisible().catch(() => false))) return false;
+  const agree = page.getByRole('button', { name: AGREE });
+  await expect(agree, '"Agree and continue" is locked until the terms are scrolled to the end').toBeDisabled();
+  await scrollAddOnTermsToEnd(page);
+  await expect(agree).toBeEnabled({ timeout: 10_000 });
+  await agree.click();
+  return true;
+}
+
+/** Wait for the redirect to Stripe (agreeing to the add-on terms on the way) and refuse anything that is not a TEST-mode session. */
 async function waitForTestCheckout(page) {
   assertStaging();
-  await page.waitForURL(/checkout\.stripe\.com/, { timeout: 45_000 });
+  const toStripe = () => page.waitForURL(/checkout\.stripe\.com/, { timeout: 45_000 });
+  const terms = page.getByRole('heading', { name: TERMS_HEADING }).first();
+  const first = await Promise.race([
+    toStripe().then(() => 'stripe', () => null),
+    terms.waitFor({ state: 'visible', timeout: 45_000 }).then(() => 'terms', () => null),
+  ]);
+  if (!first) throw new Error('Neither the Stripe checkout nor the add-on terms window appeared within 45 s after the Stripe button');
+  if (first === 'terms') {
+    await agreeAddOnTerms(page);
+    await toStripe();
+  }
   if (!/\/cs_test_/.test(page.url())) {
     throw new Error('STOPPED: Stripe checkout is not in TEST mode (no cs_test_ session in the URL). No card details were entered.');
   }
@@ -123,4 +169,4 @@ async function payWithBankMethod(page) {
   return name;
 }
 
-module.exports = { CARDS, assertStaging, waitForTestCheckout, payWithTestCard, payWithBankMethod, expectBackOnPortal, expectDeclined };
+module.exports = { CARDS, TERMS_HEADING, AGREE, assertStaging, agreeAddOnTerms, scrollAddOnTermsToEnd, waitForTestCheckout, payWithTestCard, payWithBankMethod, expectBackOnPortal, expectDeclined };

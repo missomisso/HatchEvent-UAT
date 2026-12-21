@@ -68,6 +68,10 @@ S["NEG-TC-17"] = (VD, ["Go to RFQs", "Search: zz-no-such-rfq and press Enter"], 
 S["NEG-TC-18"] = (VD, ["Go to Team", "Click \"Invite teammates\"", "Leave the email empty"], "\"Send invite\" stays disabled (nothing is sent)")
 S["NEG-TC-19"] = (VD, ["Open /vendor/credits", "Select \"Package A — 1,000 credits\" and click Continue"],
                   "On the summary page \"Payment via Stripe\" is disabled while the Terms box is unticked")
+S["NEG-TC-21"] = (EO, ["Event services → HatchEvent Services → Vendor Evaluation Services → Continue", "Tick the Terms and Conditions box and click Secure checkout at STRIPE", "Try Agree and continue, then scroll the terms to the end", "Do NOT press Agree and continue"],
+                  "\"Standard Terms for Add-on Services\" opens; Agree and continue stays disabled until the terms are scrolled to the end")
+S["NEG-TC-22"] = (VD, ["Credits → Package A → Continue", "Tick the Terms and Conditions box and click Payment via Stripe", "Try Agree and continue, then scroll the terms to the end", "Do NOT press Agree and continue"],
+                  "\"Standard Terms for Add-on Services\" opens; Agree and continue stays disabled until the terms are scrolled to the end")
 S["NEG-TC-20"] = (VD, ["Go to Settings → Change password", "Leave the fields empty and click the confirm button"], "\"… password is required\" messages are shown")
 
 # ── EO journey ───────────────────────────────────────────────────────────────
@@ -258,7 +262,7 @@ S["MA-TC-12"] = (ACC, ["Log in as manager+1@example.com (organiser team of eo@ex
 S["MA-TC-13"] = (ACC, ["Log in as owner+1@example.com (organiser team owner)", "Open Profile"],
                  "SHOULD: the account tier (Gold) is shown. TODAY: no tier and no company (To Confirm with iFoundries)")
 S["MA-TC-14"] = (ACC, ["Log in as vendor11@hatchevent.com (Bronze)", "Open /vendor/credits"], "\"Upgrade to Silver or Gold to buy credits\"; no credit packages")
-S["MA-TC-15"] = (ACC, ["Log in as vendor@example.com (Silver)", "Open /vendor/credits", "Do NOT continue to payment"], "The credit packages (Package A ...) are listed")
-S["MA-TC-16"] = (ACC, ["Open Membership as vendor11@hatchevent.com (Bronze), vendor@example.com (Silver) and vendor1@example.com (Gold)"],
+S["MA-TC-15"] = (ACC, ["Log in as the Silver vendor ven4@example.com (or a Gold vendor such as vendor1@example.com)", "Open /vendor/credits", "Do NOT continue to payment"], "The credit packages (Package A ...) are listed")
+S["MA-TC-16"] = (ACC, ["Open Membership as vendor11@hatchevent.com (Bronze), ven4@example.com (Silver) and vendor1@example.com (Gold)"],
                  "Bronze: 2.5x Minimum Lead Price. Silver: 20% off. Gold: 40% off")
 S["MA-TC-17"] = (ACC, ["Open Profile as eo1@example.com, eo@example.com and user1@hatchevent.com"], "Membership shows Silver, Gold and Bronze")

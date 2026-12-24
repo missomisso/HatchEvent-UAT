@@ -1,5 +1,5 @@
 TC ID,Suite,Scenario,Result,Failing Since,Runs In A Row,Likely Cause,Error
-MA-TC-01,Multi-Account,Every staging test account still signs in,Fail,2026-12-21,4,"Check the screenshot; if the product is wrong, log it in the Bug Log",Error: These test accounts could not sign in
+MA-TC-01,Multi-Account,Every staging test account still signs in,Fail,2026-12-21,5,"Check the screenshot; if the product is wrong, log it in the Bug Log",Error: These test accounts could not sign in
 EO-TC-19,EO Journey,Declined card is handled gracefully and no invoice is created,Fail,2026-12-21,2,"Check the screenshot; if the product is wrong, log it in the Bug Log",Error: page.waitForURL: Test timeout of 60000ms exceeded.
 PAY-TC-01,Payments (Stripe test),"Credits Package A bought with a test card, balance goes up, emails follow",Fail,2026-12-21,2,"Check the screenshot; if the product is wrong, log it in the Bug Log",TimeoutError: page.waitForURL: Timeout 45000ms exceeded.
 PAY-TC-03,Payments (Stripe test),3D Secure card: authentication is asked for and the payment completes,Fail,2026-12-21,2,"Check the screenshot; if the product is wrong, log it in the Bug Log",TimeoutError: page.waitForURL: Timeout 45000ms exceeded.
